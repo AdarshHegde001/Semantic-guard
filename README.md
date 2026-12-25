@@ -14,13 +14,14 @@ This document is the project reference for the team. It describes what exists to
 | Product and review normalization and linking | Implemented |
 | BGE embedding generation and resume support | Implemented |
 | HNSW vector index creation command | Implemented |
-| Query understanding and structured filtering | Planned |
-| Lexical and dense retrieval, fusion and reranking | Planned |
-| Scoped review retrieval and grounded answers | Planned |
-| FastAPI endpoints and asynchronous telemetry writes | Planned |
+| Query understanding and structured filtering | Implemented in RAG engine |
+| Lexical and dense retrieval, fusion and reranking | Implemented in RAG engine |
+| Scoped review retrieval and grounded answers | Implemented in RAG engine |
+| Asynchronous telemetry writes | Implemented in RAG engine |
+| FastAPI endpoints | Planned |
 | Evaluation dataset, metrics and reporting | Planned |
 
-The four pilot categories contain 85,000 sampled products and 318,675 sampled reviews in the original exports. Actual database counts depend on what has been imported and embedded on each machine. Embedding was stopped on the Mac during development. The database on the gaming laptop needs its own import and embedding run if built from scratch.
+The four pilot categories contain 85,000 sampled products and 318,675 sampled reviews in the original exports. Actual database counts depend on what has been imported and embedded on each machine. Use the RAG readiness command to inspect the configured database.
 
 ## How the team will run it
 
@@ -49,6 +50,8 @@ Both machines use the same repository. Data files, database contents, credential
 | `data/v1/` | Local sampled data, excluded from Git |
 
 See the [ingestion setup guide](ingestion/README.md) for platform specific details.
+See the [RAG engine guide](rag-engine/README.md) for installation, configuration
+and command line queries.
 
 ## Rebuild the database from scratch
 
@@ -136,7 +139,8 @@ Product and review embedding run in separate processes. Checkpoints are committe
 
 ## RAG request flow
 
-The following components are the planned application architecture. Their database foundation exists, and their request handling still needs implementation.
+The RAG engine implements query interpretation, retrieval, reranking, review
+selection and answer generation. FastAPI request handling remains a later step.
 
 ```text
 User question
@@ -162,18 +166,18 @@ The LLM interprets the question and writes the final answer. PostgreSQL enforces
 
 ## Query understanding
 
-Use deterministic parsing for clear identifiers and simple constraints where practical. Use Qwen2.5 3B Instruct through Ollama for ambiguous or complex requests. Request structured JSON using a Pydantic schema and validate the response before retrieval.
+Use Qwen2.5 3B Instruct through Ollama to extract the query. A simple ASIN lookup can use a deterministic fallback when Ollama is unavailable. Request structured JSON using a Pydantic schema and validate the response before retrieval.
 
 For example, a shopper asks for “wireless Sony headphones under 150 with at least 4 stars.” A proposed representation is
 
 ```json
 {
   "intent": "filtered_product_search",
-  "category": "headphones",
   "filters": {
+    "category": "headphones",
     "brand": "Sony",
-    "max_price": 150,
-    "min_rating": 4
+    "price": {"maximum": 150, "maximum_inclusive": false},
+    "rating": {"minimum": 4, "minimum_inclusive": true}
   },
   "semantic_query": "wireless headphones",
   "requested_attributes": [],
@@ -182,36 +186,36 @@ For example, a shopper asks for “wireless Sony headphones under 150 with at le
 }
 ```
 
-The final schema should represent currency and inclusive or exclusive bounds explicitly. In this example the currency is unspecified. Ask for clarification or apply a clearly configured catalogue currency only when the data supports it. The category and brand must be resolved against available values.
+The schema represents currency and inclusive or exclusive bounds explicitly. In this example the currency is unspecified. The engine warns that it is filtering stored numeric prices with unknown currency. Explicit currency filters require matching stored currency. The category and brand must be resolved against available values.
 
 Initial intents include product search, filtered search, semantic recommendation, product lookup, comparison, review search, attribute search and general product questions.
 
 The parser should preserve the distinction between prices, RAM, storage, battery capacity and ratings. “16 GB RAM” becomes a specification constraint when supported by normalized data. It must never become a price. Missing or ambiguous constraints remain unknown. Invalid LLM output should trigger a bounded retry or a clear clarification. SQL statements are built by the application with parameters and a fixed set of allowed filters.
 
-### How the extraction stage will work
+### How the extraction stage works
 
 1. Receive the original question and validate its length.
-2. Recognize simple ASINs and explicit numeric patterns where the interpretation is clear. Route questions that need interpretation to Qwen through Ollama.
+2. Ask Qwen through Ollama to extract the query. A simple ASIN lookup can fall back to deterministic parsing if Ollama fails.
 3. Give Qwen the question, the allowed intent names and a JSON schema. Ask it to extract only constraints expressed by the shopper.
 4. Parse the result with Pydantic. Validate ranges, units, allowed fields and the requested sort or limit. Resolve brands and categories against catalogue values.
 5. Pass the validated object to the retrieval layer. If a constraint cannot be resolved, ask for clarification or report the missing information.
 
-The planned schema separates the following information.
+The query schema separates the following information.
 
 | Field | Meaning |
 | --- | --- |
 | `intent` | Search, lookup, comparison, review question or another supported task |
 | `filters` | Hard constraints such as brand, category, price bounds and minimum rating |
-| `numeric_attributes` | Named specifications with values and units, such as RAM in GB |
+| `filters.numeric_attributes` | Named specifications with values and units, such as RAM in GB |
 | `semantic_query` | Descriptive search text, such as “comfortable for long flights” |
 | `requested_attributes` | Facts the answer should report, such as battery life |
 | `needs_reviews` | Whether customer opinions are needed |
 | `comparison_products` | Product names or identifiers to resolve before comparison |
-| `uncertainties` | Ambiguous details that need clarification |
+| `clarification` | A question to ask when essential details are ambiguous |
 
 For example, “Compare the battery life of these two headphones” requires resolving two products and finding their battery specifications. “Which wireless headphones are comfortable for long flights?” requires a semantic search and may benefit from review evidence. Neither question supplies a price limit.
 
-Store the original question alongside the parsed representation for debugging and evaluation. Treat model output as untrusted input. Only application code constructs SQL, using bound parameters and an allowlist of supported fields. The precise Pydantic schema and prompts are still to be implemented.
+The engine records the original question and parsed filters for debugging and evaluation. Model output is validated with Pydantic. Application code constructs SQL using bound parameters and an allowlist of supported fields. The schema and prompts live in `rag-engine/src/semantic_guard_rag/`.
 
 ## Structured retrieval
 
@@ -309,7 +313,7 @@ Run ingestion and indexing before starting heavy serving workloads. Measure cold
 
 ## Research telemetry
 
-The `sg.query_telemetry` table exists. The asynchronous writer and request integration remain to be implemented.
+The RAG engine writes events to `sg.query_telemetry` through a background queue. A full queue drops events and logs a warning. API request integration and operational reporting remain to be implemented.
 
 Record event and session IDs, timestamp, raw query, query embedding, extracted intent and filters, candidate product IDs, final rankings, retrieved review IDs, scores, latency and model configuration. Preserve the distinction between retrieved candidates and the final answer context.
 
@@ -334,11 +338,11 @@ Compare dense only retrieval with lexical search, hybrid fusion and hybrid searc
 ## Implementation order
 
 1. Finish the laptop import, embeddings and vector indexes. Check counts and product review links.
-2. Implement validated query understanding and structured SQL filters.
-3. Implement exact lookup, lexical search, dense search and rank fusion.
-4. Add reranking and scoped review retrieval.
-5. Add evidence construction and grounded generation through Ollama.
-6. Expose the FastAPI endpoints and integrate asynchronous telemetry.
+2. Query understanding and structured SQL filters are implemented.
+3. Exact lookup, lexical search, dense search and rank fusion are implemented.
+4. Reranking and scoped review retrieval are implemented.
+5. Evidence construction and grounded generation are implemented.
+6. Expose the FastAPI endpoints and integrate request handling.
 7. Build the evaluation set, compare retrieval variants and measure memory.
 8. Connect the Mac client over the private network and collect reproducible research sessions.
 

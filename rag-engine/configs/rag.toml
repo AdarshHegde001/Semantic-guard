@@ -1,0 +1,46 @@
+[database]
+url_env = "DATABASE_URL"
+
+[ollama]
+url = "http://localhost:11434"
+model = "qwen2.5:3b-instruct"
+timeout_seconds = 180
+keep_alive = 0
+context_tokens = 4096
+answer_tokens = 512
+extract_tokens = 1024
+
+[embedding]
+model = "BAAI/bge-base-en-v1.5"
+dimensions = 768
+max_sequence_length = 512
+device = "cpu"
+worker_timeout_seconds = 300
+
+[reranking]
+enabled = true
+model = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+device = "cpu"
+max_length = 512
+shortlist = 20
+
+[retrieval]
+lexical_candidates = 50
+dense_candidates = 50
+exact_fallback = true
+rrf_k = 60
+default_limit = 5
+max_limit = 20
+review_limit = 3
+review_candidates = 40
+context_chars = 5000
+max_evidence_chars = 9000
+
+[telemetry]
+enabled = true
+queue_size = 128
+
+[attribute_aliases]
+ram = ["ram", "ram_memory", "memory_ram", "installed_ram"]
+storage = ["storage", "storage_capacity", "internal_storage", "ssd_capacity"]
+weight = ["weight", "item_weight", "product_weight"]
