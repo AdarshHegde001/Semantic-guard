@@ -1,0 +1,15 @@
+source_root = "../../data/v1"
+schema_version = "1.0"
+database_url_env = "DATABASE_URL"
+batch_size = 512
+# Pilot categories. Pass --all to include every completed category.
+categories = ["Electronics", "Home_and_Kitchen", "Beauty_and_Personal_Care", "Cell_Phones_and_Accessories"]
+
+[embedding]
+model = "BAAI/bge-base-en-v1.5"
+dimensions = 768
+batch_size = 8
+write_page_size = 128
+cpu_threads = 4
+device = "cpu"
+max_sequence_length = 512

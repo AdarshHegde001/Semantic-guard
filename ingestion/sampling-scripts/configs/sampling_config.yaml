@@ -1,0 +1,56 @@
+dataset:
+  name: Amazon Reviews 2023
+  version: 2023-v1
+  source: https://amazon-reviews-2023.github.io/
+  schema_version: "1.0"
+
+storage:
+  drive_root: Semantic-guard-data/v1
+  temporary_source_dir: /content/semantic_guard_source
+
+sampling:
+  random_seed: 42
+  product_strategy: stratified
+  reviews:
+    max_per_product: 10
+    rating_distribution:
+      low_1_2: 3
+      middle_3: 2
+      high_4_5: 5
+
+default_product_target: 15000
+category_targets:
+  All_Beauty: 15000
+  Amazon_Fashion: 15000
+  Appliances: 15000
+  Arts_Crafts_and_Sewing: 15000
+  Automotive: 15000
+  Baby_Products: 15000
+  Beauty_and_Personal_Care: 20000
+  Books: 15000
+  CDs_and_Vinyl: 15000
+  Cell_Phones_and_Accessories: 15000
+  Clothing_Shoes_and_Jewelry: 15000
+  Digital_Music: 15000
+  Electronics: 25000
+  Gift_Cards: 15000
+  Grocery_and_Gourmet_Food: 15000
+  Handmade_Products: 15000
+  Health_and_Household: 15000
+  Health_and_Personal_Care: 15000
+  Home_and_Kitchen: 25000
+  Industrial_and_Scientific: 15000
+  Kindle_Store: 15000
+  Magazine_Subscriptions: 15000
+  Movies_and_TV: 15000
+  Musical_Instruments: 15000
+  Office_Products: 15000
+  Patio_Lawn_and_Garden: 15000
+  Pet_Supplies: 15000
+  Software: 15000
+  Sports_and_Outdoors: 15000
+  Subscription_Boxes: 15000
+  Tools_and_Home_Improvement: 15000
+  Toys_and_Games: 15000
+  Video_Games: 15000
+  Unknown: 15000
