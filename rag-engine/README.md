@@ -51,7 +51,9 @@ On macOS or Linux:
 Use `--search-only` to skip answer generation, `--limit 5` to set the number
 of products, and `--no-telemetry` to disable logging for a request. Search still
 uses Qwen for query interpretation. A simple ASIN lookup can fall back to
-deterministic parsing when Ollama is unavailable.
+deterministic parsing when Ollama is unavailable. Use `--answer-only` to print
+just the generated answer text instead of the full JSON result; it runs answer
+generation and cannot be combined with `--search-only`.
 
 ## Pipeline
 
@@ -66,8 +68,9 @@ deterministic parsing when Ollama is unavailable.
    listings can skip reranking.
 5. Review questions search only reviews linked to the selected products.
    The selector includes positive and critical ratings when available.
-6. Qwen receives bounded evidence and returns an answer with evidence IDs.
-   Unknown citation IDs cause the answer to be withheld.
+6. `semantic_guard_rag.response` prepares bounded product and review evidence.
+   Qwen writes a concise shopping response with inline evidence IDs. Unknown
+   citation IDs cause the answer to be withheld.
 7. A background writer records query and retrieval events in
    `sg.query_telemetry`. A full queue drops events and logs a warning.
 

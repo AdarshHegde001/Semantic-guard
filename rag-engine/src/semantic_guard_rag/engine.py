@@ -1,4 +1,3 @@
-import json
 import re
 import time
 import uuid
@@ -9,6 +8,7 @@ from .catalog import Catalog, ClarificationRequired
 from .fusion import reciprocal_rank_fusion
 from .models import ModelStages
 from .ollama import Ollama, OllamaError
+from .response import ShoppingResponseGenerator
 from .schemas import QueryPlan, QueryResult
 from .telemetry import TelemetryWriter
 
@@ -25,6 +25,12 @@ class RagEngine:
         self.dsn = dsn
         self.config = config
         self.llm = Ollama(config["ollama"])
+        self.response_generator = ShoppingResponseGenerator(
+            self.llm,
+            config["retrieval"]["context_chars"],
+            config["retrieval"].get("max_evidence_chars", 9000),
+            config["ollama"].get("answer_tokens", 512),
+        )
         self.models = ModelStages(config)
         telemetry = config["telemetry"]
         self.telemetry = TelemetryWriter(dsn, telemetry["enabled"], telemetry["queue_size"])
@@ -151,20 +157,18 @@ class RagEngine:
                 if not result.products:
                     result.answer = "No products matched the requested constraints."
                 else:
-                    evidence, allowed = build_evidence(result.products, result.reviews, settings["context_chars"],
-                                                       settings.get("max_evidence_chars", 9000),
-                                                       question + " " + " ".join(plan.requested_attributes))
-                    if not allowed:
-                        result.answer = "The retrieved evidence was insufficient to produce a cited answer."
-                        result.warnings.append("Evidence did not fit the configured context budget.")
-                        return result
                     generation_start = time.perf_counter()
-                    answer = self.llm.generate(question, evidence)
-                    if not answer.citations or not set(answer.citations).issubset(allowed):
+                    answer, citations, warning = self.response_generator.generate(
+                        question,
+                        result.products,
+                        result.reviews,
+                        question + " " + " ".join(plan.requested_attributes),
+                    )
+                    if warning:
                         result.answer = "The retrieved evidence was insufficient to produce a cited answer."
-                        result.warnings.append("The generated citations could not be validated.")
+                        result.warnings.append(warning)
                     else:
-                        result.answer, result.citations = answer.answer, list(dict.fromkeys(answer.citations))
+                        result.answer, result.citations = answer, citations
                     metadata["timings_ms"]["generation"] = (time.perf_counter() - generation_start) * 1000
             return result
         except ClarificationRequired as exc:
@@ -174,57 +178,3 @@ class RagEngine:
         finally:
             metadata["timings_ms"]["total"] = (time.perf_counter() - start) * 1000
             self.telemetry.submit(event)
-
-
-def build_evidence(products: list[dict], reviews: list[dict], max_chars: int,
-                   total_chars: int = 9000, focus: str = "") -> tuple[dict, set[str]]:
-    evidence, allowed = {"products": [], "reviews": []}, set()
-    def size(value):
-        return len(json.dumps(value, ensure_ascii=False, default=str))
-
-    terms = set(re.findall(r"[a-z0-9]+", focus.lower()))
-    product_budget = int(total_chars * 0.5) if reviews else total_chars
-    per_product = max(1, product_budget // max(1, len(products)) - 2)
-    for product in products:
-        ref = f"product:{product['product_id']}"
-        item = {key: product.get(key) for key in
-                ("product_id", "title", "brand", "price", "currency", "average_rating", "availability")}
-        if item["title"]:
-            item["title"] = item["title"][:200]
-        item["evidence_id"] = ref
-        specs = list((product.get("specifications") or {}).items())
-        specs.sort(key=lambda pair: -len(terms.intersection(re.findall(r"[a-z0-9]+", str(pair[0]).lower()))))
-        item["specifications"] = {str(k)[:100]: str(v)[:200] for k, v in specs[:15]}
-        item["features"] = [str(v)[:200] for v in (product.get("features") or [])[:10]]
-        item["description"] = (product.get("description") or "")[:max_chars]
-        while size(item) > per_product and item["description"]:
-            item["description"] = item["description"][:len(item["description"]) // 2]
-        while size(item) > per_product and item["specifications"]:
-            item["specifications"].pop(next(reversed(item["specifications"])))
-        while size(item) > per_product and item["features"]:
-            item["features"].pop()
-        if size(item) <= per_product:
-            allowed.add(ref)
-            evidence["products"].append(item)
-    review_budget = total_chars - product_budget
-    grouped = {}
-    for review in reviews:
-        grouped.setdefault(review["product_id"], []).append(review)
-    ordered = []
-    for index in range(max((len(group) for group in grouped.values()), default=0)):
-        ordered.extend(group[index] for group in grouped.values() if index < len(group))
-    ordered = ordered[:max(1, review_budget // 500)]
-    per_review = max(1, review_budget // max(1, len(ordered)) - 2)
-    for review in ordered:
-        ref = f"review:{review['product_id']}:{review['review_id']}"
-        if f"product:{review['product_id']}" not in allowed:
-            continue
-        item = {"evidence_id": ref, "product_id": review["product_id"],
-                "rating": review["rating"], "title": (review["title"] or "")[:150],
-                "text": review["review_text"][:max_chars], "verified_purchase": review["verified_purchase"]}
-        while size(item) > per_review and item["text"]:
-            item["text"] = item["text"][:len(item["text"]) // 2]
-        if size(item) <= per_review:
-            allowed.add(ref)
-            evidence["reviews"].append(item)
-    return evidence, allowed

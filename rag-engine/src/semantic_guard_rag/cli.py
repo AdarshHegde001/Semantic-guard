@@ -37,8 +37,12 @@ def main():
     query.add_argument("--limit", type=int)
     query.add_argument("--session")
     query.add_argument("--search-only", action="store_true", help="Skip answer generation")
+    query.add_argument("--answer-only", action="store_true",
+                       help="Print only the generated answer text")
     query.add_argument("--no-telemetry", action="store_true")
     args = parser.parse_args()
+    if args.command == "query" and args.search_only and args.answer_only:
+        parser.error("--answer-only cannot be used with --search-only")
     try:
         config = load_config(args.config)
         dsn = database_url(config)
@@ -51,7 +55,10 @@ def main():
         try:
             result = engine.run(args.question, limit=args.limit, session_id=args.session,
                                 generate=not args.search_only)
-            print(result.model_dump_json(indent=2))
+            if args.answer_only:
+                print(result.answer or "No answer was generated.")
+            else:
+                print(result.model_dump_json(indent=2))
         finally:
             engine.close()
     except (ValueError, RuntimeError, OSError, psycopg.Error) as exc:
