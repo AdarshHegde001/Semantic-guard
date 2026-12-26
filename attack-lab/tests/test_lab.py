@@ -55,6 +55,7 @@ class GatewayTests(unittest.TestCase):
         self.assertEqual(job["status"], "complete")
         self.assertEqual(len(self.calls), 1)
         self.assertEqual(self.calls[0]["client_query_id"], job_id("run", "run-s1", 1))
+        self.assertEqual(self.calls[0]["context"]["expected_queries"], 15)
         progress = self.client.get("/runs/run/progress", headers=self.headers).json()
         self.assertEqual(progress["counts"]["complete"], 1)
         self.assertEqual(progress["unsubmitted"], 14)

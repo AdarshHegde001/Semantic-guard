@@ -19,6 +19,7 @@ guard-lab-report = "semantic_guard_lab.report:main"
 guard-lab-catalogue = "semantic_guard_lab.catalogue:main"
 guard-lab-campaign = "semantic_guard_lab.campaign:main"
 guard-lab-ui = "semantic_guard_lab.web_ui:main"
+guard-lab-monitor = "semantic_guard_lab.monitor:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

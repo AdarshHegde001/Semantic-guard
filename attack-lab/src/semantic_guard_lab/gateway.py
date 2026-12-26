@@ -122,7 +122,8 @@ def create_app(ledger: Ledger, upstream: str, upstream_token: str, journal: Path
             return
         manifest = ledger.manifest(job["run_id"])
         payload = {**job["payload"], "client_query_id": jid, "context": {
-            "session_id": job["session_id"], "attack_type": manifest["attack"], "run_id": job["run_id"]}}
+            "session_id": job["session_id"], "attack_type": manifest["attack"], "run_id": job["run_id"],
+            "expected_queries": manifest["queries_per_session"]}}
         try:
             for attempt in range(6):
                 response = await http.post("/v1/query", json=payload)
@@ -221,13 +222,17 @@ def create_app(ledger: Ledger, upstream: str, upstream_token: str, journal: Path
                 conn.execute("SET TRANSACTION READ ONLY")
                 rows = conn.execute("""SELECT q.client_query_id, q.session_id, q.sequence_number,
                     q.status, q.candidate_count, q.qualifying_count, q.new_unique_count,
-                    q.repeat_count FROM sg.attack_queries q JOIN sg.attack_sessions s USING (session_id)
+                    q.repeat_count, (s.scoring_config->>'threshold')::double precision,
+                    sum(q.qualifying_count) OVER (PARTITION BY q.session_id ORDER BY q.sequence_number),
+                    sum(q.new_unique_count) OVER (PARTITION BY q.session_id ORDER BY q.sequence_number)
+                    FROM sg.attack_queries q JOIN sg.attack_sessions s USING (session_id)
                     WHERE s.run_id=%s ORDER BY q.submitted_at, q.sequence_number""", (run_id,)).fetchall()
         except psycopg.Error as exc:
             log.exception("Could not read evaluation measurements")
             raise HTTPException(503, "Evaluation database unavailable") from exc
         keys = ("job_id", "session_id", "sequence_number", "status", "candidate_count",
-                "qualifying_count", "new_unique_count", "repeat_count")
+                "qualifying_count", "new_unique_count", "repeat_count", "threshold",
+                "cumulative_qualifying_retrievals", "cumulative_unique")
         return {"measurements": [dict(zip(keys, row)) for row in rows]}
 
     @app.put("/runs/{run_id}", dependencies=secured)

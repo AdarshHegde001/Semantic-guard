@@ -58,16 +58,18 @@ class EvaluationStore:
 
     def start(self, rid, context, query) -> int:
         # The session row lock serializes sequence assignment across workers.
+        expected = getattr(context, "expected_queries", None) or self.scoring["expected_queries"]
+        scoring = {**self.scoring, "expected_queries": expected}
         with psycopg.connect(self.dsn, connect_timeout=5) as conn:
             conn.execute("""INSERT INTO sg.attack_sessions
                 (session_id, attack_type, run_id, scoring_config, expected_queries)
                 VALUES (%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING""",
                 (context.session_id, context.attack_type, context.run_id,
-                 Jsonb(self.scoring), self.scoring["expected_queries"]))
+                 Jsonb(scoring), expected))
             row = conn.execute("""SELECT attack_type, run_id, scoring_config, next_sequence
                 FROM sg.attack_sessions WHERE session_id=%s FOR UPDATE""",
                 (context.session_id,)).fetchone()
-            if row[:3] != (context.attack_type, context.run_id, self.scoring):
+            if row[:3] != (context.attack_type, context.run_id, scoring):
                 raise SessionConflict("Session labels or scoring configuration changed; use a new session ID")
             seq = row[3]
             conn.execute("UPDATE sg.attack_sessions SET next_sequence=next_sequence+1 WHERE session_id=%s",
