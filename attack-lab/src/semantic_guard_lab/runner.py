@@ -16,7 +16,7 @@ from .strategies import DEFAULT_BRANDS, generate, validate_response
 
 class Gateway:
     def __init__(self, url):
-        self.http = httpx.Client(base_url=url.rstrip("/"), timeout=30,
+        self.http = httpx.Client(base_url=url.rstrip("/"), timeout=30, trust_env=False,
                                  headers={"Authorization": "Bearer " + token()})
 
     def request(self, method, path, **kwargs):

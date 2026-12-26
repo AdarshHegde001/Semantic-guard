@@ -1,5 +1,6 @@
 """Launch the private RAG API and the checkpointed lab gateway together."""
 import argparse
+import ipaddress
 import os
 import secrets
 import socket
@@ -42,7 +43,11 @@ def instance_lock(path):
 
 def main():
     parser = argparse.ArgumentParser(description="Start the RAG service and attack lab gateway")
-    parser.add_argument("--host", default="127.0.0.1")
+    binding = parser.add_mutually_exclusive_group()
+    binding.add_argument("--host", help="Gateway bind address (default 127.0.0.1)")
+    binding.add_argument("--lan", action="store_true", help="Expose gateway on private LAN interfaces")
+    parser.add_argument("--allow-client", action="append", default=[],
+                        help="Allowed LAN client IP or CIDR; repeat to add more")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--rag-port", type=int, default=18765)
     parser.add_argument("--state", type=Path, default=Path(".attack-lab"))
@@ -53,6 +58,17 @@ def main():
     secret = token()
     if min(args.rag_workers, args.concurrency) < 1 or args.port == args.rag_port:
         parser.error("Use positive worker counts and distinct ports")
+    if args.allow_client and not args.lan:
+        parser.error("--allow-client requires --lan")
+    networks = None
+    if args.lan:
+        try:
+            networks = ["127.0.0.0/8", *[str(ipaddress.ip_network(n, strict=False)) for n in args.allow_client]]
+        except ValueError as exc:
+            parser.error(str(exc))
+        if not args.allow_client:
+            networks.extend(["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"])
+        print("LAN HTTP enabled. Bearer tokens and queries are unencrypted. Use a trusted network.", flush=True)
     state = args.state.resolve()
     state.mkdir(parents=True, exist_ok=True)
     journal = state / "rag-journal.sqlite3"
@@ -81,9 +97,12 @@ def main():
                 time.sleep(1)
             else:
                 raise RuntimeError("RAG API did not become ready")
+            from semantic_guard_rag.config import database_url, load_config
+            dsn = database_url(load_config(args.config))
             app = create_app(Ledger(state / "lab.sqlite3"), upstream, internal, journal,
-                             secret, args.concurrency)
-            uvicorn.run(app, host=args.host, port=args.port)
+                             secret, args.concurrency, allowed_networks=networks, evaluation_dsn=dsn)
+            uvicorn.run(app, host="0.0.0.0" if args.lan else (args.host or "127.0.0.1"),
+                        port=args.port, proxy_headers=False)
         finally:
             process.terminate()
             try:

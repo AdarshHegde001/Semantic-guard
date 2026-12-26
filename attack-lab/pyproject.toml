@@ -9,10 +9,19 @@ description = "Checkpointed RAG security evaluation runners and reporting"
 requires-python = ">=3.11"
 dependencies = ["fastapi>=0.115,<1", "uvicorn>=0.30,<1", "httpx>=0.27,<1", "psycopg[binary]>=3.2,<4", "python-dotenv>=1,<2"]
 
+[project.optional-dependencies]
+catalogue = ["pyarrow>=15,<28"]
+
 [project.scripts]
 guard-lab-server = "semantic_guard_lab.launcher:main"
 guard-lab = "semantic_guard_lab.runner:main"
 guard-lab-report = "semantic_guard_lab.report:main"
+guard-lab-catalogue = "semantic_guard_lab.catalogue:main"
+guard-lab-campaign = "semantic_guard_lab.campaign:main"
+guard-lab-ui = "semantic_guard_lab.web_ui:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+semantic_guard_lab = ["static/*"]

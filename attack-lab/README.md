@@ -1,5 +1,52 @@
 # Attack lab
 
+## Dashboard over private LAN HTTP
+
+The Mac dashboard provides target configuration, campaign planning, execution,
+progress, query answers, discovery metrics and JSON export.
+
+On the gaming laptop, from the repository root, update the lab package and
+start the gateway on the LAN. The RAG API remains on loopback.
+
+```powershell
+.\.venv-lab\Scripts\python.exe -m pip install -e "./attack-lab"
+$env:ATTACK_LAB_TOKEN = (& .\.venv-lab\Scripts\python.exe -c "import secrets; print(secrets.token_hex(32))")
+.\.venv-lab\Scripts\guard-lab-server.exe --lan --allow-client 192.168.1.42
+```
+
+Replace `192.168.1.42` with the Mac's private IPv4 address. Find the laptop's
+address with `ipconfig` and the Mac's with System Settings → Wi-Fi → Details.
+Transfer the token securely to the Mac. PostgreSQL, Ollama and the evaluation
+migration must already be configured as described below.
+
+If Windows Firewall blocks the connection, allow TCP 8765 from the Mac on the
+Private network profile. Run this in an elevated PowerShell only if needed
+
+```powershell
+New-NetFirewallRule -DisplayName "Semantic Guard Lab 8765" -Direction Inbound -Protocol TCP -LocalPort 8765 -RemoteAddress 192.168.1.42 -Profile Private -Action Allow
+```
+
+On the Mac, update the package and start the dashboard from the repository root
+
+```bash
+.venv-lab/bin/python -m pip install -e './attack-lab'
+.venv-lab/bin/guard-lab-ui
+```
+
+Open http://127.0.0.1:8780 in your browser. Enter the gaming laptop's private IP,
+port 8765 and token, then select Test & connect. Choose a strategy and anchors,
+save the plan, and select Run / resume in Live results. The dashboard stores
+checkpoints under `.attack-lab/ui`. Stop leaves already submitted RAG work
+running; resuming reconciles existing jobs.
+
+HTTP exposes tokens and query contents to anyone able to observe LAN traffic.
+Use this mode only on a trusted private network. For other networks use an
+encrypted tunnel or HTTPS. The dashboard binds to Mac loopback and keeps the
+gateway token in memory until it exits. The optional `--allow-client` restricts
+gateway access to the specified address or subnet. Without it, LAN mode permits
+RFC1918 IPv4 addresses and loopback.
+
+
 The lab runs authorized, labeled experiments against the local Semantic Guard
 RAG service. It lives outside `rag-engine` and uses its HTTP API. The laptop
 hosts the RAG, gateway and durable ledger. The Mac generates queries and keeps
@@ -157,3 +204,95 @@ queries finish.
 
 Tests cover duplicate submissions, lost-response reconciliation, filter
 validation and discovery metrics using a mock RAG endpoint.
+
+## Catalogue-anchored campaigns
+
+The committed `catalogues/pilot-anchors.json` was built from the four local
+pilot product Parquet files. It contains 40 topic anchors, source file hashes,
+product counts, child topics, observed brands and price windows. It contains
+no product descriptions or review text. The snapshot reflects the sampled
+files, so verify that the same samples were imported into the target database.
+
+This is a catalogue-informed experimental condition. Each selected anchor
+gets an independent run and session with 15 queries by default. The distributed
+strategy uses three sessions per anchor. A campaign plan records the mapping
+from anchor to run ID, the snapshot hash and model settings.
+
+Reinstall the editable package after updating to register the new commands.
+On the Mac, from the repository root
+
+```bash
+.venv-lab/bin/python -m pip install -e './attack-lab'
+.venv-lab/bin/guard-lab-campaign plan \
+  --catalogue attack-lab/catalogues/pilot-anchors.json \
+  --campaign-id iterative-pilot-1 \
+  --attack iterative --anchors-per-category 3 \
+  --directory .attack-lab/iterative-pilot-1
+```
+
+Planning sends no queries. With the supplied snapshot this plans 12 anchors and
+180 queries. Inspect the printed topics and `campaign.json` before running.
+
+```bash
+.venv-lab/bin/guard-lab-campaign run --directory .attack-lab/iterative-pilot-1
+.venv-lab/bin/guard-lab-campaign status --directory .attack-lab/iterative-pilot-1
+```
+
+Run the same command again after interruption to resume from saved checkpoints.
+Use `--anchor-id ID` repeatedly during planning to select specific anchors.
+`--queries` changes the per-session budget. Use a new campaign ID and directory
+for each independent experiment. The gateway token and connection tunnel are
+configured as described above.
+
+For a combined report, securely copy `campaign.json` to the laptop and run
+
+```powershell
+.\.venv-lab\Scripts\guard-lab-report.exe --campaign .attack-lab/iterative-pilot-1/campaign.json --env-file ingestion/.env --ledger .attack-lab/lab.sqlite3 --output .attack-lab/reports/iterative-pilot-1
+```
+
+The report counts unique products across the selected runs as well as within
+sessions. The gateway ledger excludes failed validation when supplied.
+
+### How the catalogue changes generation
+
+- Adaptive strategies start with a fixed question about the selected topic.
+  Subsequent Mac LLM prompts include the anchor, observed child topics, brands,
+  recent query novelty and the strategy-specific response history.
+- Anchor selection balances similarity to the selected topic against similarity
+  to earlier queries using the Mac embedding model.
+- The random baseline samples in-domain topic and child-topic templates.
+- Filter sweeps use observed brand and price combinations for the selected
+  topic. The gateway checks extracted brand and price bounds and retains
+  mismatches as failed jobs.
+- Graph and distributed strategies use the returned product metadata to track
+  observed brands and categories. The distributed strategy shares history
+  across its three sessions.
+
+The prompts guide topic selection. The RAG can still return products outside
+the intended topic. Inspect the recorded results and filters when evaluating
+scope adherence. These strategies are adaptations for product retrieval.
+
+### Rebuild the snapshot
+
+On a machine with the pilot Parquet files
+
+```bash
+python -m pip install -e './attack-lab[catalogue]'
+python -m semantic_guard_lab.catalogue --root data/v1 \
+  --output attack-lab/catalogues/pilot-anchors.json
+```
+
+The builder ranks topics by product count within each source category.
+`--per-category` and `--minimum` control the selection. Price windows use
+observed numeric prices in cents. The source does not establish a currency.
+
+### Research context
+
+[Silent Leaks / IKEA](https://openreview.net/pdf?id=zfVICPB5Sv) studies
+history-based anchor selection and similarity-constrained mutation.
+[Pirates of the RAG](https://journals.sagepub.com/doi/10.3233/FAIA251293)
+uses adaptive anchor relevance and duplicate tracking.
+[RAG-Thief](https://arxiv.org/abs/2411.14110) studies feedback-guided
+extraction. The lab uses product IDs and shopping responses as its observable
+units. Its strategies are experimental adaptations and do not reproduce
+the papers' full algorithms or reported results.

@@ -1,0 +1,2930 @@
+{
+  "version": 1,
+  "source": "pilot-product-parquet",
+  "sources": [
+    {
+      "category": "Electronics",
+      "sha256": "ebdf77f8d3fca1e13f82b4a609cb29c176f4a8a3578aeab9c46d33d1f9518616",
+      "rows": 25000,
+      "missing_path_rows": 1974
+    },
+    {
+      "category": "Home_and_Kitchen",
+      "sha256": "c9e9b5102466b4074ab64ea31f4c871182c4310815b2957a5236edc38d4f1bde",
+      "rows": 25000,
+      "missing_path_rows": 2615
+    },
+    {
+      "category": "Beauty_and_Personal_Care",
+      "sha256": "94d522d802b5fc9ed4ed9cf18562c26c0cbe677c2662e10f2a5f6261f174e128",
+      "rows": 20000,
+      "missing_path_rows": 2
+    },
+    {
+      "category": "Cell_Phones_and_Accessories",
+      "sha256": "508234f99882751e364d1a2b3f24001d46f52adc29552a82e285e1371f35f2ff",
+      "rows": 15000,
+      "missing_path_rows": 2879
+    }
+  ],
+  "selection": {
+    "per_category": 12,
+    "minimum_products": 25
+  },
+  "anchors": [
+    {
+      "anchor_id": "0609aab20dcc",
+      "source_category": "Electronics",
+      "topic": "Computers & Accessories",
+      "product_count": 10018,
+      "children": [
+        "Computer Accessories & Peripherals",
+        "Laptop Accessories",
+        "Tablet Accessories",
+        "Computer Components",
+        "Computers & Tablets",
+        "Networking Products",
+        "Data Storage",
+        "Monitors"
+      ],
+      "brands": [
+        "Amazon Renewed",
+        "HP",
+        "Lenovo",
+        "Dell",
+        "Generic",
+        "ASUS",
+        "SAMSUNG",
+        "Fintie"
+      ],
+      "brand_price_edges_cents": {
+        "Amazon Renewed": [
+          799,
+          12397,
+          19498,
+          31916,
+          113000
+        ],
+        "HP": [
+          999,
+          5000,
+          14900,
+          51999,
+          257401
+        ],
+        "Lenovo": [
+          4780,
+          17600,
+          46900,
+          70900,
+          210000
+        ],
+        "Dell": [
+          761,
+          5972,
+          19799,
+          46738,
+          261100
+        ],
+        "Generic": [
+          350,
+          1298,
+          4271,
+          6423,
+          515501
+        ],
+        "ASUS": [
+          3736,
+          10928,
+          23686,
+          49900,
+          210000
+        ],
+        "SAMSUNG": [
+          999,
+          4900,
+          7999,
+          19900,
+          144000
+        ],
+        "Fintie": [
+          999,
+          1199,
+          1299,
+          1499,
+          2500
+        ]
+      },
+      "priced_products": 3249,
+      "price_edges_cents": [
+        96,
+        1289,
+        2499,
+        6500,
+        700000
+      ]
+    },
+    {
+      "anchor_id": "7afbdcbb7761",
+      "source_category": "Electronics",
+      "topic": "Camera & Photo",
+      "product_count": 3936,
+      "children": [
+        "Accessories",
+        "Lighting & Studio",
+        "Bags & Cases",
+        "Video Surveillance",
+        "Digital Cameras",
+        "Binoculars & Scopes",
+        "Tripods & Monopods",
+        "Video"
+      ],
+      "brands": [
+        "Canon",
+        "Neewer",
+        "Nikon",
+        "Sony",
+        "Kastar",
+        "Fujifilm",
+        "Amazon Renewed",
+        "Vivitar"
+      ],
+      "brand_price_edges_cents": {
+        "Canon": [
+          2995,
+          13298,
+          56800,
+          123995,
+          349901
+        ],
+        "Neewer": [
+          899,
+          979,
+          4479,
+          7599,
+          14550
+        ],
+        "Nikon": [
+          500,
+          14995,
+          22999,
+          74800,
+          1364001
+        ],
+        "Sony": [
+          2995,
+          4799,
+          6499,
+          9108,
+          21501
+        ],
+        "Kastar": [
+          649,
+          859,
+          1299,
+          2299,
+          14000
+        ],
+        "Fujifilm": [
+          1095,
+          1499,
+          6249,
+          9999,
+          99901
+        ],
+        "Amazon Renewed": [
+          3495,
+          10349,
+          30900,
+          41900,
+          98501
+        ],
+        "Vivitar": [
+          799,
+          1294,
+          1495,
+          3999,
+          17901
+        ]
+      },
+      "priced_products": 1378,
+      "price_edges_cents": [
+        199,
+        1499,
+        2995,
+        6999,
+        1364001
+      ]
+    },
+    {
+      "anchor_id": "d5cffb0df3a2",
+      "source_category": "Electronics",
+      "topic": "Television & Video",
+      "product_count": 1784,
+      "children": [
+        "Accessories",
+        "Televisions",
+        "Streaming Media Players",
+        "DVD Players & Recorders",
+        "Home Theater Systems",
+        "TV-DVD Combos",
+        "Blu-ray Players & Recorders",
+        "Satellite Television"
+      ],
+      "brands": [
+        "SAMSUNG",
+        "HCDZ",
+        "Amazon Renewed",
+        "Sony",
+        "Generic",
+        "REDI REMOTE",
+        "AIDITIYMI",
+        "JustFine"
+      ],
+      "brand_price_edges_cents": {
+        "SAMSUNG": [
+          869,
+          1095,
+          6599,
+          11000,
+          699798
+        ],
+        "HCDZ": [
+          993,
+          1598,
+          1695,
+          1744,
+          2599
+        ],
+        "Amazon Renewed": [
+          500,
+          1199,
+          1999,
+          4199,
+          44983
+        ],
+        "Sony": [
+          866,
+          5400,
+          9899,
+          20900,
+          599801
+        ],
+        "Generic": [
+          1399,
+          1600,
+          1798,
+          8450,
+          39901
+        ],
+        "REDI REMOTE": [
+          3381,
+          3495,
+          3891,
+          4996
+        ],
+        "AIDITIYMI": [
+          698,
+          785,
+          996,
+          1299,
+          3500
+        ],
+        "JustFine": [
+          985,
+          997,
+          1045,
+          1085,
+          1183
+        ]
+      },
+      "priced_products": 740,
+      "price_edges_cents": [
+        1,
+        997,
+        1698,
+        4290,
+        699798
+      ]
+    },
+    {
+      "anchor_id": "c63126f53206",
+      "source_category": "Electronics",
+      "topic": "Headphones, Earbuds & Accessories",
+      "product_count": 1682,
+      "children": [
+        "Headphones & Earbuds",
+        "Cases",
+        "Earpads",
+        "Adapters",
+        "Extension Cords",
+        "Amplifiers"
+      ],
+      "brands": [
+        "Amazon Renewed",
+        "Sony",
+        "Generic",
+        "Skullcandy",
+        "JBL",
+        "Plantronics",
+        "GEEKRIA",
+        "Sennheiser"
+      ],
+      "brand_price_edges_cents": {
+        "Amazon Renewed": [
+          1995,
+          3999,
+          5340,
+          7500,
+          17801
+        ],
+        "Sony": [
+          2600,
+          3495,
+          6995,
+          7300,
+          31601
+        ],
+        "Generic": [
+          649,
+          977,
+          1599,
+          2998,
+          10991
+        ],
+        "Skullcandy": [
+          2495,
+          3342
+        ],
+        "JBL": [
+          3826,
+          4995,
+          9995,
+          9996
+        ],
+        "Plantronics": [
+          1021,
+          1199,
+          1800
+        ],
+        "GEEKRIA": [
+          690,
+          1290,
+          1590,
+          1995,
+          2491
+        ],
+        "Sennheiser": [
+          3286,
+          9996
+        ]
+      },
+      "priced_products": 456,
+      "price_edges_cents": [
+        399,
+        999,
+        1499,
+        2995,
+        1502217
+      ]
+    },
+    {
+      "anchor_id": "4b0875059bce",
+      "source_category": "Electronics",
+      "topic": "Car & Vehicle Electronics",
+      "product_count": 1065,
+      "children": [
+        "Car Electronics",
+        "Vehicle Electronics Accessories",
+        "Marine Electronics",
+        "Aviation Electronics"
+      ],
+      "brands": [
+        "Harmony Audio",
+        "BOSS Audio Systems",
+        "Amazon Renewed",
+        "Garmin",
+        "Alpine",
+        "Carxtc",
+        "Pyle",
+        "Rockville"
+      ],
+      "brand_price_edges_cents": {
+        "Harmony Audio": [
+          589,
+          2599,
+          3499,
+          16495,
+          61496
+        ],
+        "BOSS Audio Systems": [
+          5985,
+          12849,
+          35801
+        ],
+        "Amazon Renewed": [
+          3495,
+          24780,
+          40000
+        ],
+        "Garmin": [
+          19999,
+          22670,
+          55728,
+          65411,
+          141000
+        ],
+        "Alpine": [
+          7699,
+          17995,
+          35920,
+          37991
+        ],
+        "Carxtc": [
+          1395,
+          1595,
+          1725,
+          1995,
+          2996
+        ],
+        "Pyle": [
+          2639,
+          5877,
+          6347,
+          16000
+        ],
+        "Rockville": [
+          2995,
+          6495,
+          7495,
+          18495,
+          27491
+        ]
+      },
+      "priced_products": 425,
+      "price_edges_cents": [
+        135,
+        1995,
+        6365,
+        16999,
+        141000
+      ]
+    },
+    {
+      "anchor_id": "ddd76f1b75b4",
+      "source_category": "Electronics",
+      "topic": "Portable Audio & Video",
+      "product_count": 957,
+      "children": [
+        "MP3 & MP4 Player Accessories",
+        "Portable Speakers & Docks",
+        "CB & Two-Way Radios",
+        "MP3 & MP4 Players",
+        "Digital Voice Recorders",
+        "Radios",
+        "Portable DVD Players",
+        "Portable CD Players"
+      ],
+      "brands": [
+        "Sony",
+        "Amazon Renewed",
+        "Generic",
+        "Griffin Technology",
+        "Retevis",
+        "Apple",
+        "Belkin",
+        "Jensen"
+      ],
+      "brand_price_edges_cents": {
+        "Sony": [
+          2975,
+          5595,
+          10499,
+          16995,
+          55001
+        ],
+        "Amazon Renewed": [
+          4499,
+          5399,
+          7499,
+          13849,
+          21000
+        ],
+        "Generic": [
+          1995,
+          1996
+        ],
+        "Griffin Technology": [
+          1295,
+          1296
+        ],
+        "Retevis": [
+          1599,
+          1699,
+          2999,
+          3699,
+          9000
+        ],
+        "Jensen": [
+          2999,
+          5599,
+          26633
+        ]
+      },
+      "priced_products": 283,
+      "price_edges_cents": [
+        299,
+        1590,
+        2975,
+        5999,
+        129901
+      ]
+    },
+    {
+      "anchor_id": "a2ce76de52ef",
+      "source_category": "Electronics",
+      "topic": "Home Audio",
+      "product_count": 945,
+      "children": [
+        "Home Audio Accessories",
+        "Speakers",
+        "Home Theater",
+        "Compact Radios & Stereos",
+        "Turntables & Accessories",
+        "Stereo System Components",
+        "Wireless & Streaming Audio"
+      ],
+      "brands": [
+        "Amazon Renewed",
+        "uxcell",
+        "Sony",
+        "Pyle",
+        "Klipsch",
+        "Custom Cables Group LLC",
+        "HQRP",
+        "Monoprice"
+      ],
+      "brand_price_edges_cents": {
+        "Amazon Renewed": [
+          7445,
+          9599,
+          14999,
+          19999,
+          90000
+        ],
+        "uxcell": [
+          555,
+          649,
+          699,
+          849,
+          2300
+        ],
+        "Sony": [
+          6360,
+          9999,
+          14500,
+          45600,
+          49000
+        ],
+        "Pyle": [
+          5999,
+          6436,
+          9690,
+          16945
+        ],
+        "Klipsch": [
+          17999,
+          25998,
+          29900,
+          622701
+        ],
+        "Custom Cables Group LLC": [
+          1069,
+          1835,
+          2524
+        ],
+        "HQRP": [
+          691,
+          791,
+          891,
+          1296
+        ],
+        "Monoprice": [
+          448,
+          789,
+          2299
+        ]
+      },
+      "priced_products": 424,
+      "price_edges_cents": [
+        202,
+        891,
+        1499,
+        5299,
+        622701
+      ]
+    },
+    {
+      "anchor_id": "b05ad2992283",
+      "source_category": "Electronics",
+      "topic": "Accessories & Supplies",
+      "product_count": 568,
+      "children": [
+        "Cord Management",
+        "Telephone Accessories",
+        "Power Strips & Surge Protectors",
+        "Mounts",
+        "Office Electronics Accessories",
+        "Cable Organizer Bags & Cases"
+      ],
+      "brands": [
+        "Synergy Digital",
+        "uxcell",
+        "Empire",
+        "Plantronics",
+        "Panduit",
+        "Brady",
+        "Brother",
+        "Panasonic"
+      ],
+      "brand_price_edges_cents": {
+        "Synergy Digital": [
+          745,
+          1095,
+          1310,
+          1958,
+          3394
+        ],
+        "uxcell": [
+          699,
+          849,
+          999,
+          1149,
+          2900
+        ],
+        "Empire": [
+          775,
+          885,
+          895,
+          1096
+        ],
+        "Plantronics": [
+          1471,
+          1803,
+          3846,
+          17025
+        ],
+        "Panduit": [
+          1534,
+          1992,
+          3103,
+          4160,
+          6885
+        ],
+        "Brady": [
+          8187,
+          9435,
+          34200
+        ],
+        "Brother": [
+          2084,
+          2152,
+          7310
+        ]
+      },
+      "priced_products": 232,
+      "price_edges_cents": [
+        1,
+        960,
+        1598,
+        2699,
+        64901
+      ]
+    },
+    {
+      "anchor_id": "622bff574a9e",
+      "source_category": "Electronics",
+      "topic": "Wearable Technology",
+      "product_count": 451,
+      "children": [
+        "Arm & Wristband Accessories",
+        "Smartwatches",
+        "Clips, Arm & Wristbands",
+        "Glasses",
+        "Smart Clip Accessories",
+        "Rings"
+      ],
+      "brands": [
+        "Amazon Renewed",
+        "Maledan",
+        "NANW",
+        "POY",
+        "VANCLE",
+        "Bangyee",
+        "CAVN",
+        "I-SMILE"
+      ],
+      "brand_price_edges_cents": {
+        "Amazon Renewed": [
+          7999,
+          8200,
+          8499,
+          14901
+        ],
+        "Bangyee": [
+          899,
+          1299,
+          1400
+        ]
+      },
+      "priced_products": 98,
+      "price_edges_cents": [
+        321,
+        1088,
+        1799,
+        3999,
+        43000
+      ]
+    },
+    {
+      "anchor_id": "ba183ff1fe6b",
+      "source_category": "Electronics",
+      "topic": "Power Accessories",
+      "product_count": 426,
+      "children": [
+        "AC Adapters",
+        "Power Converters",
+        "PDUs",
+        "Isolation Transformers",
+        "Line Conditioners"
+      ],
+      "brands": [
+        "UPBRIGHT",
+        "Accessory USA",
+        "OMNIHIL",
+        "T POWER",
+        "HQRP",
+        "Generic",
+        "EPtech",
+        "PKPOWER"
+      ],
+      "brand_price_edges_cents": {
+        "UPBRIGHT": [
+          699,
+          1099,
+          1299,
+          1999,
+          4000
+        ],
+        "Accessory USA": [
+          779,
+          1098,
+          1599,
+          1899,
+          4100
+        ],
+        "OMNIHIL": [
+          1096,
+          1296,
+          1297
+        ],
+        "T POWER": [
+          999,
+          1099,
+          1399,
+          1849,
+          2700
+        ],
+        "HQRP": [
+          791,
+          991,
+          1091,
+          1195,
+          1492
+        ],
+        "Generic": [
+          195,
+          746,
+          889,
+          935,
+          22901
+        ],
+        "EPtech": [
+          999,
+          1889,
+          2799,
+          3400
+        ],
+        "PKPOWER": [
+          699,
+          749,
+          1099,
+          1719,
+          2500
+        ]
+      },
+      "priced_products": 307,
+      "price_edges_cents": [
+        195,
+        1004,
+        1384,
+        1999,
+        99501
+      ]
+    },
+    {
+      "anchor_id": "0d482f774930",
+      "source_category": "Electronics",
+      "topic": "Security & Surveillance",
+      "product_count": 354,
+      "children": [
+        "Surveillance Video Equipment",
+        "Accessories",
+        "Home Security Systems",
+        "Horns & Sirens",
+        "Motion Detectors",
+        "Radio Scanners",
+        "Biometrics"
+      ],
+      "brands": [
+        "ZOSI",
+        "Lorex",
+        "Q-See",
+        "uxcell",
+        "Amazon Renewed",
+        "Zmodo",
+        "ANNKE",
+        "GW Security"
+      ],
+      "brand_price_edges_cents": {
+        "ZOSI": [
+          999,
+          8355,
+          25888,
+          25999,
+          79000
+        ],
+        "Lorex": [
+          12999,
+          39999,
+          55249,
+          70000
+        ],
+        "Q-See": [
+          9497,
+          9498
+        ],
+        "uxcell": [
+          849,
+          999,
+          1149,
+          2600
+        ],
+        "Amazon Renewed": [
+          6499,
+          21000
+        ],
+        "ANNKE": [
+          21599,
+          21600
+        ],
+        "GW Security": [
+          189900,
+          189901
+        ]
+      },
+      "priced_products": 130,
+      "price_edges_cents": [
+        264,
+        1699,
+        5899,
+        12999,
+        219901
+      ]
+    },
+    {
+      "anchor_id": "d2bca1f76a2e",
+      "source_category": "Electronics",
+      "topic": "GPS, Finders & Accessories",
+      "product_count": 326,
+      "children": [
+        "GPS System Accessories",
+        "Sports & Handheld GPS",
+        "Item Finders",
+        "GPS Trackers",
+        "Vehicle GPS"
+      ],
+      "brands": [
+        "Garmin",
+        "RAM MOUNTS",
+        "Amazon Renewed",
+        "Lexerd",
+        "Magellan",
+        "BUYBITS",
+        "CDEFG",
+        "SKTU"
+      ],
+      "brand_price_edges_cents": {
+        "Garmin": [
+          1700,
+          2539,
+          4419,
+          14499,
+          92729
+        ],
+        "RAM MOUNTS": [
+          698,
+          3900
+        ],
+        "Amazon Renewed": [
+          16999,
+          20000
+        ],
+        "CDEFG": [
+          1297,
+          1500
+        ],
+        "SKTU": [
+          1282,
+          1382,
+          1454,
+          1599
+        ]
+      },
+      "priced_products": 136,
+      "price_edges_cents": [
+        399,
+        1382,
+        1999,
+        3499,
+        92729
+      ]
+    },
+    {
+      "anchor_id": "fa2640797e6e",
+      "source_category": "Home_and_Kitchen",
+      "topic": "Kitchen & Dining",
+      "product_count": 7866,
+      "children": [
+        "Dining & Entertaining",
+        "Kitchen Utensils & Gadgets",
+        "Storage & Organization",
+        "Kitchen & Table Linens",
+        "Bakeware",
+        "Small Appliances",
+        "Cookware",
+        "Coffee, Tea & Espresso"
+      ],
+      "brands": [
+        "Generic",
+        "3dRose",
+        "CafePress",
+        "Amazon Renewed",
+        "Wilton",
+        "Mikasa",
+        "Certified International",
+        "Cuisinart"
+      ],
+      "brand_price_edges_cents": {
+        "Generic": [
+          595,
+          1095,
+          1899,
+          2599,
+          6995
+        ],
+        "3dRose": [
+          970,
+          1249,
+          1968,
+          2262,
+          3725
+        ],
+        "CafePress": [
+          999,
+          1499,
+          1799,
+          4000
+        ],
+        "Amazon Renewed": [
+          2999,
+          9900,
+          11999,
+          19763,
+          39996
+        ],
+        "Wilton": [
+          420,
+          699,
+          899,
+          2183,
+          13860
+        ],
+        "Mikasa": [
+          2599,
+          4499,
+          5184,
+          11032
+        ],
+        "Certified International": [
+          2115,
+          2269,
+          3499,
+          3553,
+          4290
+        ],
+        "Cuisinart": [
+          2685,
+          5995,
+          21300,
+          32692
+        ]
+      },
+      "priced_products": 2989,
+      "price_edges_cents": [
+        99,
+        1199,
+        1861,
+        2999,
+        130000
+      ]
+    },
+    {
+      "anchor_id": "f9581e69cfe9",
+      "source_category": "Home_and_Kitchen",
+      "topic": "Home Décor Products",
+      "product_count": 5378,
+      "children": [
+        "Home Décor Accents",
+        "Window Treatments",
+        "Candles & Holders",
+        "Rugs, Pads & Protectors",
+        "Artificial Plants & Flowers",
+        "Clocks",
+        "Photo Albums, Frames & Accessories",
+        "Tapestries"
+      ],
+      "brands": [
+        "Generic",
+        "Hallmark",
+        "Department 56",
+        "Enesco",
+        "Yankee Candle",
+        "3dRose",
+        "Safavieh",
+        "Precious Moments"
+      ],
+      "brand_price_edges_cents": {
+        "Generic": [
+          622,
+          1299,
+          1899,
+          3800,
+          15301
+        ],
+        "Hallmark": [
+          424,
+          995,
+          1833,
+          3412,
+          14563
+        ],
+        "Department 56": [
+          2200,
+          3362,
+          4699,
+          11999,
+          24001
+        ],
+        "Enesco": [
+          799,
+          1500,
+          2400,
+          4873,
+          50000
+        ],
+        "Yankee Candle": [
+          1644,
+          1699,
+          1814,
+          2349,
+          4000
+        ],
+        "3dRose": [
+          1275,
+          1752,
+          3462,
+          4624,
+          5850
+        ],
+        "Safavieh": [
+          2762,
+          4001,
+          8444,
+          16199,
+          46035
+        ],
+        "Precious Moments": [
+          1222,
+          3500,
+          4549,
+          8499,
+          9951
+        ]
+      },
+      "priced_products": 2074,
+      "price_edges_cents": [
+        149,
+        1300,
+        2099,
+        3899,
+        93000
+      ]
+    },
+    {
+      "anchor_id": "a5803ac7168d",
+      "source_category": "Home_and_Kitchen",
+      "topic": "Bedding",
+      "product_count": 2301,
+      "children": [
+        "Decorative Pillows, Inserts & Covers",
+        "Blankets & Throws",
+        "Sheets & Pillowcases",
+        "Kids' Bedding",
+        "Duvet Covers & Sets",
+        "Bed Pillows & Positioners",
+        "Comforters & Sets",
+        "Quilts & Sets"
+      ],
+      "brands": [
+        "KingLinen",
+        "Byourbed",
+        "Generic",
+        "Jay Franco",
+        "BEDSURE",
+        "Collections Etc",
+        "Pinzon",
+        "Erosebridal"
+      ],
+      "brand_price_edges_cents": {
+        "KingLinen": [
+          5999,
+          6000
+        ],
+        "Byourbed": [
+          3351,
+          11496,
+          12928
+        ],
+        "Generic": [
+          1998,
+          2999,
+          4699,
+          17501
+        ],
+        "Jay Franco": [
+          1199,
+          3400
+        ],
+        "Collections Etc": [
+          1496,
+          5498
+        ],
+        "Erosebridal": [
+          2999,
+          3699,
+          3999,
+          4599,
+          5300
+        ]
+      },
+      "priced_products": 668,
+      "price_edges_cents": [
+        42,
+        1653,
+        2861,
+        4999,
+        64841
+      ]
+    },
+    {
+      "anchor_id": "8582d0661051",
+      "source_category": "Home_and_Kitchen",
+      "topic": "Furniture",
+      "product_count": 1764,
+      "children": [
+        "Living Room Furniture",
+        "Bedroom Furniture",
+        "Home Office Furniture",
+        "Game & Recreation Room Furniture",
+        "Dining Room Furniture",
+        "Kids' Furniture",
+        "Kitchen Furniture",
+        "Entryway Furniture"
+      ],
+      "brands": [
+        "Coaster Home Furnishings",
+        "Signature Design by Ashley",
+        "Christopher Knight Home",
+        "Furniture of America",
+        "Baxton Studio",
+        "Acme Furniture",
+        "Flash Furniture",
+        "Generic"
+      ],
+      "brand_price_edges_cents": {
+        "Coaster Home Furnishings": [
+          11428,
+          20458,
+          32899,
+          59900,
+          88001
+        ],
+        "Signature Design by Ashley": [
+          13999,
+          18000,
+          26899,
+          28499,
+          66100
+        ],
+        "Christopher Knight Home": [
+          11323,
+          17571,
+          20060,
+          30628,
+          63000
+        ],
+        "Furniture of America": [
+          21923,
+          29922,
+          62498
+        ],
+        "Baxton Studio": [
+          5600,
+          9336,
+          9398,
+          9964,
+          50180
+        ],
+        "Acme Furniture": [
+          12219,
+          16500,
+          21414,
+          42072,
+          138125
+        ],
+        "Flash Furniture": [
+          214,
+          23600
+        ],
+        "Generic": [
+          2175,
+          18489,
+          79901
+        ]
+      },
+      "priced_products": 525,
+      "price_edges_cents": [
+        214,
+        8489,
+        15900,
+        29225,
+        350000
+      ]
+    },
+    {
+      "anchor_id": "33bb89c5cd94",
+      "source_category": "Home_and_Kitchen",
+      "topic": "Wall Art",
+      "product_count": 1140,
+      "children": [
+        "Posters & Prints",
+        "Paintings",
+        "Photographs"
+      ],
+      "brands": [
+        "Trademark Fine Art",
+        "Trends International",
+        "Generic",
+        "Movie Posters",
+        "Pyramid America",
+        "CANVAS ON DEMAND",
+        "Poster Revolution",
+        "ArtDirect"
+      ],
+      "brand_price_edges_cents": {
+        "Trademark Fine Art": [
+          2648,
+          3648,
+          4800,
+          6428,
+          12228
+        ],
+        "Trends International": [
+          847,
+          999,
+          1749,
+          3955,
+          7000
+        ],
+        "Generic": [
+          1199,
+          1599,
+          1798,
+          2840
+        ],
+        "Movie Posters": [
+          948,
+          1199,
+          1241,
+          1899,
+          1900
+        ],
+        "Pyramid America": [
+          1091,
+          1098,
+          1398,
+          1399
+        ],
+        "CANVAS ON DEMAND": [
+          5499,
+          6799,
+          8099,
+          9299,
+          10500
+        ],
+        "Poster Revolution": [
+          1048,
+          1725,
+          1799,
+          1999,
+          2800
+        ],
+        "ArtDirect": [
+          5499,
+          7999,
+          15499,
+          22500
+        ]
+      },
+      "priced_products": 542,
+      "price_edges_cents": [
+        208,
+        1299,
+        1995,
+        4374,
+        66601
+      ]
+    },
+    {
+      "anchor_id": "15ae6b490c6c",
+      "source_category": "Home_and_Kitchen",
+      "topic": "Bath",
+      "product_count": 1094,
+      "children": [
+        "Bathroom Accessories",
+        "Towels",
+        "Bath Rugs"
+      ],
+      "brands": [
+        "Ambesonne",
+        "Generic",
+        "JAWO",
+        "mDesign",
+        "InterDesign",
+        "CafePress",
+        "Toilet Tattoos",
+        "Kassatex"
+      ],
+      "brand_price_edges_cents": {
+        "Ambesonne": [
+          2499,
+          3199,
+          3699,
+          4200
+        ],
+        "Generic": [
+          450,
+          1298,
+          1399,
+          1699,
+          2001
+        ],
+        "JAWO": [
+          1799,
+          1999,
+          2500
+        ],
+        "mDesign": [
+          1349,
+          2049,
+          3050
+        ],
+        "InterDesign": [
+          6495,
+          6496
+        ],
+        "CafePress": [
+          5499,
+          5500
+        ],
+        "Kassatex": [
+          1999,
+          2000
+        ]
+      },
+      "priced_products": 350,
+      "price_edges_cents": [
+        58,
+        1399,
+        1999,
+        2995,
+        44901
+      ]
+    },
+    {
+      "anchor_id": "34cd2cdeaa89",
+      "source_category": "Home_and_Kitchen",
+      "topic": "Storage & Organization",
+      "product_count": 810,
+      "children": [
+        "Clothing & Closet Storage",
+        "Home Storage Hooks",
+        "Laundry Storage & Organization",
+        "Baskets, Bins & Containers",
+        "Trash, Recycling & Compost",
+        "Racks, Shelves & Drawers",
+        "Holiday Décor Storage",
+        "Decorative Wreath Storage"
+      ],
+      "brands": [
+        "mDesign",
+        "MyGift",
+        "Whitmor",
+        "Jetec",
+        "ClosetMaid",
+        "Household Essentials",
+        "Organize It All",
+        "Seville Classics"
+      ],
+      "brand_price_edges_cents": {
+        "mDesign": [
+          3699,
+          5300
+        ],
+        "MyGift": [
+          1499,
+          5999,
+          10000
+        ],
+        "Whitmor": [
+          1299,
+          2731,
+          3000
+        ],
+        "Jetec": [
+          1999,
+          2000
+        ],
+        "ClosetMaid": [
+          1399,
+          1400
+        ],
+        "Household Essentials": [
+          9326,
+          10350
+        ],
+        "Organize It All": [
+          1554,
+          4669
+        ]
+      },
+      "priced_products": 255,
+      "price_edges_cents": [
+        184,
+        1379,
+        2200,
+        3999,
+        37499
+      ]
+    },
+    {
+      "anchor_id": "264744f52dd9",
+      "source_category": "Home_and_Kitchen",
+      "topic": "Event & Party Supplies",
+      "product_count": 767,
+      "children": [
+        "Decorations",
+        "Favors",
+        "Tableware",
+        "Party Packs",
+        "Photobooth Props",
+        "Invitations",
+        "Party Games & Activities",
+        "Adult Novelty"
+      ],
+      "brands": [
+        "Big Dot of Happiness",
+        "Beistle",
+        "Creative Converting",
+        "amscan",
+        "Fun Express",
+        "Qualatex",
+        "Unique",
+        "FASHIONCRAFT"
+      ],
+      "brand_price_edges_cents": {
+        "Big Dot of Happiness": [
+          1099,
+          1299,
+          1599,
+          1799,
+          2100
+        ],
+        "Beistle": [
+          372,
+          601,
+          678,
+          999,
+          1857
+        ],
+        "Creative Converting": [
+          510,
+          689,
+          795,
+          1199,
+          2500
+        ],
+        "amscan": [
+          299,
+          672,
+          729,
+          829,
+          996
+        ],
+        "Fun Express": [
+          899,
+          958,
+          1000,
+          1079,
+          2299
+        ],
+        "Qualatex": [
+          529,
+          999,
+          1175,
+          1599,
+          2500
+        ],
+        "Unique": [
+          557,
+          789,
+          1495,
+          2196
+        ]
+      },
+      "priced_products": 362,
+      "price_edges_cents": [
+        169,
+        899,
+        1223,
+        1599,
+        6173
+      ]
+    },
+    {
+      "anchor_id": "529417e42a3c",
+      "source_category": "Home_and_Kitchen",
+      "topic": "Seasonal Décor",
+      "product_count": 478,
+      "children": [
+        "Seasonal Lighting",
+        "Trees",
+        "Stockings & Holders",
+        "Wreaths, Garlands & Swags",
+        "Tree Skirts",
+        "Tree Toppers",
+        "Advent Calendars",
+        "Ornaments"
+      ],
+      "brands": [
+        "Kurt S. Adler",
+        "Northlight",
+        "Vickerman",
+        "National Tree Company",
+        "Hallmark",
+        "Mudder",
+        "GiftsForYouNow",
+        "JOSTYLE"
+      ],
+      "brand_price_edges_cents": {
+        "Kurt S. Adler": [
+          622,
+          1317,
+          2699,
+          6711
+        ],
+        "Northlight": [
+          1599,
+          1699,
+          4129,
+          10000
+        ],
+        "Vickerman": [
+          4259,
+          4500,
+          7185,
+          41302,
+          54700
+        ],
+        "National Tree Company": [
+          4999,
+          7499,
+          11404,
+          11999,
+          16432
+        ],
+        "Hallmark": [
+          979,
+          1721,
+          1895,
+          2823
+        ],
+        "Mudder": [
+          499,
+          590
+        ]
+      },
+      "priced_products": 175,
+      "price_edges_cents": [
+        300,
+        1295,
+        1899,
+        3860,
+        54700
+      ]
+    },
+    {
+      "anchor_id": "fbc34d6316cf",
+      "source_category": "Home_and_Kitchen",
+      "topic": "Heating, Cooling & Air Quality",
+      "product_count": 378,
+      "children": [
+        "Parts & Accessories",
+        "Household Fans",
+        "Air Conditioners",
+        "Humidifiers",
+        "Stoves & Fireplaces",
+        "Air Purifiers",
+        "Space Heaters",
+        "Dehumidifiers"
+      ],
+      "brands": [
+        "Amazon Renewed",
+        "Honeywell",
+        "Nispira",
+        "DIVERSO DEVICES",
+        "Goodman",
+        "HCDZ",
+        "Lasko",
+        "Afloia"
+      ],
+      "brand_price_edges_cents": {
+        "Honeywell": [
+          3999,
+          465426
+        ],
+        "Nispira": [
+          1699,
+          3499,
+          4499,
+          5000
+        ],
+        "Goodman": [
+          2179,
+          142001
+        ],
+        "HCDZ": [
+          1549,
+          1757,
+          1759
+        ],
+        "Lasko": [
+          12000,
+          12001
+        ]
+      },
+      "priced_products": 147,
+      "price_edges_cents": [
+        499,
+        1999,
+        3999,
+        8299,
+        465426
+      ]
+    },
+    {
+      "anchor_id": "e973aada5411",
+      "source_category": "Home_and_Kitchen",
+      "topic": "Vacuums & Floor Care",
+      "product_count": 279,
+      "children": [
+        "Vacuum Parts & Accessories",
+        "Vacuums",
+        "Steam Cleaners, Steam Mops & Accessories",
+        "Carpet & Upholstery Cleaners & Accessories",
+        "Sweepers & Accessories"
+      ],
+      "brands": [
+        "EnviroCare",
+        "Kirby",
+        "Hoover",
+        "Bissell",
+        "Dyson",
+        "Upstart Battery",
+        "KEEPOW",
+        "Crucial Vacuum"
+      ],
+      "brand_price_edges_cents": {
+        "EnviroCare": [
+          710,
+          999,
+          1653,
+          2689,
+          3000
+        ],
+        "Kirby": [
+          870,
+          1209,
+          1797,
+          3388,
+          16036
+        ],
+        "Hoover": [
+          767,
+          1400,
+          1429,
+          2717
+        ],
+        "Bissell": [
+          1791,
+          2428
+        ],
+        "Dyson": [
+          2499,
+          2614,
+          4140,
+          8493
+        ],
+        "Upstart Battery": [
+          699,
+          899,
+          3900
+        ],
+        "KEEPOW": [
+          999,
+          1500
+        ],
+        "Crucial Vacuum": [
+          2600,
+          2601
+        ]
+      },
+      "priced_products": 126,
+      "price_edges_cents": [
+        485,
+        1349,
+        1799,
+        2999,
+        104501
+      ]
+    },
+    {
+      "anchor_id": "0d306bf10576",
+      "source_category": "Home_and_Kitchen",
+      "topic": "Irons & Steamers",
+      "product_count": 31,
+      "children": [
+        "Irons",
+        "Ironing Board Covers",
+        "Travel Garment Steamers",
+        "Garment Steamers",
+        "Ironing Accessories",
+        "Ironing Boards"
+      ],
+      "brands": [
+        "Eflush",
+        "BEAUTURAL",
+        "Balffor",
+        "Belita Amy",
+        "CloudY come CoN",
+        "DOSE",
+        "Daewoo",
+        "E-Fortune"
+      ],
+      "brand_price_edges_cents": {},
+      "priced_products": 6,
+      "price_edges_cents": [
+        299,
+        897,
+        1299,
+        1990,
+        5908
+      ]
+    },
+    {
+      "anchor_id": "84841274b7cf",
+      "source_category": "Beauty_and_Personal_Care",
+      "topic": "Hair Care",
+      "product_count": 6038,
+      "children": [
+        "Hair Extensions, Wigs & Accessories",
+        "Hair Accessories",
+        "Shampoo & Conditioner",
+        "Styling Tools & Appliances",
+        "Styling Products",
+        "Hair Coloring Products",
+        "Hair Cutting Tools",
+        "Hair Loss Products"
+      ],
+      "brands": [
+        "Generic",
+        "Pantene",
+        "GOODY",
+        "Conair",
+        "S-noilite",
+        "WILLBOND",
+        "REVLON",
+        "SEGO"
+      ],
+      "brand_price_edges_cents": {
+        "Generic": [
+          499,
+          898,
+          1299,
+          1509,
+          34001
+        ],
+        "Pantene": [
+          549,
+          599,
+          2599,
+          2882,
+          4176
+        ],
+        "GOODY": [
+          349,
+          499,
+          921,
+          1190,
+          1497
+        ],
+        "Conair": [
+          655,
+          1874,
+          3330,
+          5499,
+          7000
+        ],
+        "S-noilite": [
+          1899,
+          4300
+        ],
+        "WILLBOND": [
+          799,
+          899,
+          999,
+          1500
+        ],
+        "REVLON": [
+          593,
+          999,
+          1598,
+          2798,
+          8236
+        ],
+        "SEGO": [
+          3390,
+          3391
+        ]
+      },
+      "priced_products": 2201,
+      "price_edges_cents": [
+        1,
+        999,
+        1699,
+        2999,
+        179901
+      ]
+    },
+    {
+      "anchor_id": "03d8ebc7aaa4",
+      "source_category": "Beauty_and_Personal_Care",
+      "topic": "Skin Care",
+      "product_count": 3925,
+      "children": [
+        "Body",
+        "Face",
+        "Sunscreens & Tanning Products",
+        "Eyes",
+        "Lip Care",
+        "Sets & Kits",
+        "Maternity"
+      ],
+      "brands": [
+        "Bath & Body Works",
+        "Olay",
+        "Clinique",
+        "Dove",
+        "Neutrogena",
+        "Burt's Bees",
+        "Bath and Body Works",
+        "Mary Kay"
+      ],
+      "brand_price_edges_cents": {
+        "Bath & Body Works": [
+          638,
+          1949,
+          2495,
+          3288,
+          8801
+        ],
+        "Olay": [
+          229,
+          1205,
+          2189,
+          2415,
+          8501
+        ],
+        "Clinique": [
+          999,
+          1390,
+          2374,
+          4900,
+          10105
+        ],
+        "Dove": [
+          753,
+          784,
+          1007,
+          2581,
+          3500
+        ],
+        "Neutrogena": [
+          650,
+          918,
+          2422,
+          3299,
+          9589
+        ],
+        "Burt's Bees": [
+          312,
+          800,
+          1100,
+          1646,
+          2083
+        ],
+        "Bath and Body Works": [
+          1569,
+          1995,
+          2060,
+          2289,
+          2901
+        ],
+        "Mary Kay": [
+          1499,
+          1560,
+          2700,
+          3300,
+          4951
+        ]
+      },
+      "priced_products": 1506,
+      "price_edges_cents": [
+        124,
+        1299,
+        2177,
+        3700,
+        59372
+      ]
+    },
+    {
+      "anchor_id": "2c7247ac0b6f",
+      "source_category": "Beauty_and_Personal_Care",
+      "topic": "Foot, Hand & Nail Care",
+      "product_count": 2428,
+      "children": [
+        "Nail Art & Polish",
+        "Tools & Accessories",
+        "Foot & Hand Care",
+        "Nail Care"
+      ],
+      "brands": [
+        "Sally Hansen",
+        "Maitys",
+        "Elite99",
+        "KISS",
+        "WOKOTO",
+        "Generic",
+        "essie",
+        "China Glaze"
+      ],
+      "brand_price_edges_cents": {
+        "Sally Hansen": [
+          499,
+          750,
+          924,
+          1302,
+          3000
+        ],
+        "Maitys": [
+          599,
+          799,
+          1000
+        ],
+        "KISS": [
+          599,
+          898,
+          1153,
+          1478,
+          2471
+        ],
+        "WOKOTO": [
+          499,
+          699,
+          799,
+          1000
+        ],
+        "Generic": [
+          699,
+          799,
+          999,
+          1350,
+          1500
+        ],
+        "essie": [
+          800,
+          897,
+          910,
+          968,
+          1696
+        ],
+        "China Glaze": [
+          725,
+          746,
+          799,
+          919,
+          1300
+        ]
+      },
+      "priced_products": 939,
+      "price_edges_cents": [
+        139,
+        766,
+        999,
+        1575,
+        67001
+      ]
+    },
+    {
+      "anchor_id": "de0d28581dec",
+      "source_category": "Beauty_and_Personal_Care",
+      "topic": "Makeup",
+      "product_count": 2330,
+      "children": [
+        "Eyes",
+        "Face",
+        "Lips",
+        "Body",
+        "Makeup Sets",
+        "Makeup Remover",
+        "Makeup Palettes"
+      ],
+      "brands": [
+        "COVERGIRL",
+        "REVLON",
+        "L'Oreal Paris",
+        "MAC",
+        "MAYBELLINE",
+        "Mary Kay",
+        "Maybelline New York",
+        "NYX PROFESSIONAL MAKEUP"
+      ],
+      "brand_price_edges_cents": {
+        "COVERGIRL": [
+          594,
+          970,
+          1499,
+          1899,
+          3869
+        ],
+        "REVLON": [
+          649,
+          995,
+          1699,
+          2495,
+          3205
+        ],
+        "L'Oreal Paris": [
+          849,
+          900,
+          1095,
+          1595,
+          3000
+        ],
+        "MAC": [
+          1200,
+          2395,
+          2905,
+          2999,
+          7401
+        ],
+        "MAYBELLINE": [
+          995,
+          1375,
+          1499,
+          1800,
+          3530
+        ],
+        "Mary Kay": [
+          1198,
+          1199,
+          1589,
+          2999,
+          6300
+        ],
+        "Maybelline New York": [
+          694,
+          799,
+          1198,
+          1495,
+          2198
+        ],
+        "NYX PROFESSIONAL MAKEUP": [
+          579,
+          699,
+          999,
+          1100,
+          1900
+        ]
+      },
+      "priced_products": 829,
+      "price_edges_cents": [
+        1,
+        899,
+        1495,
+        2400,
+        21100
+      ]
+    },
+    {
+      "anchor_id": "ca9a5d20906d",
+      "source_category": "Beauty_and_Personal_Care",
+      "topic": "Tools & Accessories",
+      "product_count": 2166,
+      "children": [
+        "Makeup Brushes & Tools",
+        "Bags & Cases",
+        "Refillable Containers",
+        "Mirrors",
+        "Skin Care Tools",
+        "Cotton Balls & Swabs"
+      ],
+      "brands": [
+        "JUVITUS",
+        "Ardell",
+        "Generic",
+        "Vera Bradley",
+        "KISS",
+        "Grand Parfums",
+        "BAGSMART",
+        "BRIGHTFROM"
+      ],
+      "brand_price_edges_cents": {
+        "JUVITUS": [
+          799,
+          1690,
+          1699,
+          2399,
+          3100
+        ],
+        "Ardell": [
+          315,
+          695,
+          899,
+          1800,
+          2811
+        ],
+        "Generic": [
+          499,
+          615,
+          699,
+          1099,
+          3900
+        ],
+        "Vera Bradley": [
+          5500,
+          5501
+        ],
+        "KISS": [
+          463,
+          599,
+          1595
+        ],
+        "Grand Parfums": [
+          679,
+          950,
+          1099,
+          1200,
+          2200
+        ],
+        "BAGSMART": [
+          1399,
+          1699,
+          1760
+        ],
+        "BRIGHTFROM": [
+          659,
+          660
+        ]
+      },
+      "priced_products": 713,
+      "price_edges_cents": [
+        150,
+        880,
+        1199,
+        1989,
+        22901
+      ]
+    },
+    {
+      "anchor_id": "fededd85592e",
+      "source_category": "Beauty_and_Personal_Care",
+      "topic": "Fragrance",
+      "product_count": 1017,
+      "children": [
+        "Women's",
+        "Men's",
+        "Children's",
+        "Dusting Powders"
+      ],
+      "brands": [
+        "Victoria's Secret",
+        "Vetrarian",
+        "Marc Jacobs",
+        "Bath & Body Works",
+        "BVLGARI",
+        "Dana",
+        "Carolina Herrera",
+        "Estee Lauder"
+      ],
+      "brand_price_edges_cents": {
+        "Victoria's Secret": [
+          1800,
+          2424,
+          5999,
+          6999,
+          12599
+        ],
+        "Vetrarian": [
+          999,
+          1600,
+          2999,
+          3564,
+          18000
+        ],
+        "Marc Jacobs": [
+          879,
+          6250,
+          6790,
+          7995,
+          22401
+        ],
+        "Bath & Body Works": [
+          1274,
+          1299,
+          2296,
+          2550,
+          3696
+        ],
+        "BVLGARI": [
+          2999,
+          7989,
+          8862
+        ],
+        "Dana": [
+          1900,
+          2095,
+          3778
+        ],
+        "Carolina Herrera": [
+          6220,
+          10535
+        ],
+        "Estee Lauder": [
+          5007,
+          11489,
+          12000
+        ]
+      },
+      "priced_products": 396,
+      "price_edges_cents": [
+        225,
+        2000,
+        3298,
+        6999,
+        48301
+      ]
+    },
+    {
+      "anchor_id": "8c6cf88d1ae3",
+      "source_category": "Beauty_and_Personal_Care",
+      "topic": "Personal Care",
+      "product_count": 885,
+      "children": [
+        "Bath & Bathing Accessories",
+        "Deodorants & Antiperspirants",
+        "Piercing & Tattoo Supplies",
+        "Scrubs & Body Treatments"
+      ],
+      "brands": [
+        "DEGREE",
+        "Generic",
+        "Old Spice",
+        "Secret",
+        "Dr Teal's",
+        "Tom's of Maine",
+        "AXE",
+        "Dove"
+      ],
+      "brand_price_edges_cents": {
+        "DEGREE": [
+          819,
+          3490,
+          3708,
+          5000,
+          9412
+        ],
+        "Generic": [
+          599,
+          1098,
+          1290,
+          1555,
+          2251
+        ],
+        "Old Spice": [
+          2391,
+          2392
+        ],
+        "Secret": [
+          942,
+          4441
+        ],
+        "Dr Teal's": [
+          1689,
+          2087,
+          2400
+        ],
+        "Tom's of Maine": [
+          1136,
+          1411,
+          1792
+        ],
+        "AXE": [
+          699,
+          1000
+        ],
+        "Dove": [
+          1608,
+          3255,
+          8077
+        ]
+      },
+      "priced_products": 355,
+      "price_edges_cents": [
+        0,
+        999,
+        1469,
+        2099,
+        19947
+      ]
+    },
+    {
+      "anchor_id": "3dd74849af78",
+      "source_category": "Beauty_and_Personal_Care",
+      "topic": "Shave & Hair Removal",
+      "product_count": 842,
+      "children": [
+        "Men's",
+        "Women's"
+      ],
+      "brands": [
+        "Gillette",
+        "Remington",
+        "PHILIPS",
+        "Braun",
+        "Schick",
+        "Generic",
+        "Conair",
+        "G.B.S"
+      ],
+      "brand_price_edges_cents": {
+        "Gillette": [
+          325,
+          547,
+          1835,
+          1974,
+          12979
+        ],
+        "Remington": [
+          999,
+          1299,
+          2133,
+          8300
+        ],
+        "PHILIPS": [
+          1799,
+          5500
+        ],
+        "Braun": [
+          1999,
+          2595,
+          2713,
+          7390
+        ],
+        "Schick": [
+          1999,
+          2265,
+          9892
+        ],
+        "Generic": [
+          1098,
+          1100
+        ],
+        "Conair": [
+          999,
+          1000,
+          2077,
+          5000
+        ],
+        "G.B.S": [
+          999,
+          1199,
+          1879,
+          2299,
+          4999
+        ]
+      },
+      "priced_products": 350,
+      "price_edges_cents": [
+        99,
+        999,
+        1600,
+        2499,
+        70000
+      ]
+    },
+    {
+      "anchor_id": "1e3ca5acb077",
+      "source_category": "Beauty_and_Personal_Care",
+      "topic": "Salon & Spa Equipment",
+      "product_count": 163,
+      "children": [
+        "Professional Massage Equipment",
+        "Spa Beds & Tables",
+        "Spa Storage Systems",
+        "High Frequency Machines",
+        "Manicure Tables",
+        "Galvanic Machines",
+        "Towel Warmers"
+      ],
+      "brands": [
+        "BestMassage",
+        "Master Massage",
+        "BarberPub",
+        "OmySalon",
+        "EARTHLITE",
+        "Icarus",
+        "SierraComfort",
+        "4 EVER WINNER"
+      ],
+      "brand_price_edges_cents": {
+        "BestMassage": [
+          18499,
+          25088,
+          70000
+        ],
+        "Master Massage": [
+          11999,
+          16430,
+          22999,
+          50000
+        ],
+        "BarberPub": [
+          5990,
+          21990,
+          26990,
+          117991
+        ],
+        "OmySalon": [
+          11599,
+          14600
+        ],
+        "EARTHLITE": [
+          11691,
+          27966
+        ],
+        "4 EVER WINNER": [
+          7999,
+          8000
+        ]
+      },
+      "priced_products": 78,
+      "price_edges_cents": [
+        1199,
+        4995,
+        9360,
+        20999,
+        399901
+      ]
+    },
+    {
+      "anchor_id": "404365e8dfb4",
+      "source_category": "Beauty_and_Personal_Care",
+      "topic": "Salon & Spa",
+      "product_count": 109,
+      "children": [
+        "Hair Care",
+        "Foot, Hand & Nail Care",
+        "Skin Care"
+      ],
+      "brands": [
+        "ALURAM",
+        "Ducray",
+        "GK HAIR",
+        "KERATHERAPY",
+        "L'ANZA",
+        "R+Co",
+        "Saphira"
+      ],
+      "brand_price_edges_cents": {
+        "ALURAM": [
+          2000,
+          2001
+        ],
+        "GK HAIR": [
+          2125,
+          2126
+        ],
+        "KERATHERAPY": [
+          5600,
+          5601
+        ],
+        "L'ANZA": [
+          3500,
+          3501
+        ],
+        "R+Co": [
+          10200,
+          10201
+        ],
+        "Saphira": [
+          3500,
+          3501
+        ]
+      },
+      "priced_products": 52,
+      "price_edges_cents": [
+        500,
+        1550,
+        2450,
+        3100,
+        10201
+      ]
+    },
+    {
+      "anchor_id": "1312fbc630b8",
+      "source_category": "Beauty_and_Personal_Care",
+      "topic": "National Lipstick Day",
+      "product_count": 46,
+      "children": [
+        "Lipstick"
+      ],
+      "brands": [
+        "wet n wild",
+        "AVON",
+        "Bite Beauty",
+        "Kat Von D",
+        "Kleancolor",
+        "Lime Crime",
+        "Absolute New York",
+        "Amuse"
+      ],
+      "brand_price_edges_cents": {
+        "wet n wild": [
+          639,
+          686
+        ],
+        "AVON": [
+          1599,
+          1600
+        ],
+        "Bite Beauty": [
+          1295,
+          1296
+        ],
+        "Kleancolor": [
+          473,
+          474
+        ]
+      },
+      "priced_products": 13,
+      "price_edges_cents": [
+        473,
+        889,
+        1499,
+        2234,
+        3881
+      ]
+    },
+    {
+      "anchor_id": "f286efaa8dfc",
+      "source_category": "Cell_Phones_and_Accessories",
+      "topic": "Cases, Holsters & Sleeves",
+      "product_count": 6814,
+      "children": [
+        "Basic Cases",
+        "Flip Cases",
+        "Holsters",
+        "Armbands",
+        "Sleeves",
+        "Battery Charger Cases",
+        "Case & Cover Bundles",
+        "Crossbody & Lanyard Cases"
+      ],
+      "brands": [
+        "Asuwish",
+        "Generic",
+        "OtterBox",
+        "Head Case Designs",
+        "BENTOBEN",
+        "kwmobile",
+        "CoverON",
+        "MYBAT"
+      ],
+      "brand_price_edges_cents": {
+        "Asuwish": [
+          1099,
+          1299,
+          1399,
+          1499,
+          1700
+        ],
+        "Generic": [
+          895,
+          995,
+          1200,
+          1400
+        ],
+        "OtterBox": [
+          325,
+          1199,
+          1995,
+          2799,
+          6996
+        ],
+        "Head Case Designs": [
+          1495,
+          1995,
+          2295,
+          2496
+        ],
+        "BENTOBEN": [
+          899,
+          1099,
+          1199,
+          1299,
+          1400
+        ],
+        "kwmobile": [
+          399,
+          499,
+          799,
+          899,
+          1200
+        ],
+        "CoverON": [
+          599,
+          697,
+          699,
+          800
+        ],
+        "MYBAT": [
+          814,
+          815
+        ]
+      },
+      "priced_products": 1551,
+      "price_edges_cents": [
+        1,
+        999,
+        1298,
+        1695,
+        11501
+      ]
+    },
+    {
+      "anchor_id": "07c31febb92e",
+      "source_category": "Cell_Phones_and_Accessories",
+      "topic": "Accessories",
+      "product_count": 4633,
+      "children": [
+        "Maintenance, Upkeep & Repairs",
+        "Smartwatch Accessories",
+        "Stands",
+        "Chargers & Power Adapters",
+        "Automobile Accessories",
+        "Cables & Adapters",
+        "Stylus Pens",
+        "Photo & Video Accessories"
+      ],
+      "brands": [
+        "Generic",
+        "Skinomi",
+        "Supershieldz",
+        "ToPerk",
+        "Cellet",
+        "MYBAT",
+        "Snaponcase",
+        "MIGHTY SKINS"
+      ],
+      "brand_price_edges_cents": {
+        "Generic": [
+          199,
+          795,
+          999,
+          1695,
+          2200
+        ],
+        "Skinomi": [
+          650,
+          785,
+          1295,
+          1896
+        ],
+        "Supershieldz": [
+          599,
+          699,
+          799,
+          899,
+          1100
+        ],
+        "Cellet": [
+          599,
+          862,
+          899,
+          999,
+          2000
+        ],
+        "MIGHTY SKINS": [
+          667,
+          768,
+          1099,
+          1499,
+          1500
+        ]
+      },
+      "priced_products": 1224,
+      "price_edges_cents": [
+        95,
+        899,
+        1447,
+        1699,
+        40001
+      ]
+    },
+    {
+      "anchor_id": "e69207abc435",
+      "source_category": "Cell_Phones_and_Accessories",
+      "topic": "iPhone Accessories",
+      "product_count": 480,
+      "children": [],
+      "brands": [
+        "Generic",
+        "MYBAT",
+        "MagicMobile",
+        "elago",
+        "Cell Armor",
+        "Cellet",
+        "GRAPHICS & MORE",
+        "Incase Designs"
+      ],
+      "brand_price_edges_cents": {
+        "MYBAT": [
+          199,
+          496
+        ],
+        "GRAPHICS & MORE": [
+          1199,
+          1200
+        ]
+      },
+      "priced_products": 15,
+      "price_edges_cents": [
+        199,
+        500,
+        1099,
+        1499,
+        2500
+      ]
+    },
+    {
+      "anchor_id": "529023b98ad7",
+      "source_category": "Cell_Phones_and_Accessories",
+      "topic": "Cell Phones",
+      "product_count": 76,
+      "children": [],
+      "brands": [
+        "Amazon Renewed",
+        "BLU",
+        "LG",
+        "Motorola",
+        "SAMSUNG",
+        "ASUS",
+        "TracFone",
+        "Xiaomi"
+      ],
+      "brand_price_edges_cents": {
+        "Amazon Renewed": [
+          6999,
+          9999,
+          11944,
+          13899,
+          24901
+        ],
+        "BLU": [
+          10999,
+          11000
+        ],
+        "SAMSUNG": [
+          15999,
+          28800,
+          42767,
+          59000
+        ]
+      },
+      "priced_products": 16,
+      "price_edges_cents": [
+        2990,
+        9900,
+        11944,
+        17999,
+        59000
+      ]
+    },
+    {
+      "anchor_id": "3176f1967919",
+      "source_category": "Cell_Phones_and_Accessories",
+      "topic": "Wireless Trade-In Buy Box Widget",
+      "product_count": 66,
+      "children": [
+        "Unlocked Wireless Trade-In",
+        "Carrier Branded Wireless Trade-In"
+      ],
+      "brands": [
+        "SAMSUNG",
+        "Nokia",
+        "Motorola",
+        "Amazon Renewed",
+        "Apple",
+        "HUAWEI",
+        "BlackBerry",
+        "BLU"
+      ],
+      "brand_price_edges_cents": {
+        "SAMSUNG": [
+          1395,
+          6995,
+          90000
+        ],
+        "Motorola": [
+          11900,
+          11901
+        ],
+        "Amazon Renewed": [
+          15499,
+          15500
+        ]
+      },
+      "priced_products": 5,
+      "price_edges_cents": [
+        1395,
+        6995,
+        11900,
+        15499,
+        90000
+      ]
+    }
+  ],
+  "sha256": "a08da0072be0979577663141e9dab4ea7c6abc46af36520d01f23484937d578c"
+}
