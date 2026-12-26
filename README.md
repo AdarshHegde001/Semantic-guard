@@ -18,8 +18,9 @@ This document is the project reference for the team. It describes what exists to
 | Lexical and dense retrieval, fusion and reranking | Implemented in RAG engine |
 | Scoped review retrieval and grounded answers | Implemented in RAG engine |
 | Asynchronous telemetry writes | Implemented in RAG engine |
-| FastAPI endpoints | Planned |
-| Evaluation dataset, metrics and reporting | Planned |
+| FastAPI endpoints and Mac client | Implemented |
+| [Attack simulation and semantic reports](attack-lab/README.md) | Implemented |
+| Evaluation dataset and formal relevance judgments | Planned |
 
 The four pilot categories contain 85,000 sampled products and 318,675 sampled reviews in the original exports. Actual database counts depend on what has been imported and embedded on each machine. Use the RAG readiness command to inspect the configured database.
 
@@ -27,8 +28,8 @@ The four pilot categories contain 85,000 sampled products and 318,675 sampled re
 
 | Machine | Responsibility |
 | --- | --- |
-| Gaming laptop with 16 GB RAM and RTX 3050 with 4 GB VRAM | PostgreSQL, pgvector, ingestion, embeddings, retrieval, reranking, Ollama and the future FastAPI service |
-| MacBook Air with 8 GB RAM | Development and the future experiment client, with a local LLM for query simulation |
+| Gaming laptop with 16 GB RAM and RTX 3050 with 4 GB VRAM | PostgreSQL, pgvector, ingestion, embeddings, retrieval, reranking, Ollama and the FastAPI service |
+| MacBook Air with 8 GB RAM | Development and the experiment client, with a local LLM for query simulation |
 
 The Mac will eventually call the laptop's FastAPI endpoint over the private local network. The service will keep PostgreSQL and Ollama local to the laptop. Configure the API address and authentication for the actual network when the API is implemented. Keep the database and model server ports private. A shared Wi-Fi network alone does not provide authentication.
 
@@ -140,7 +141,7 @@ Product and review embedding run in separate processes. Checkpoints are committe
 ## RAG request flow
 
 The RAG engine implements query interpretation, retrieval, reranking, review
-selection and answer generation. FastAPI request handling remains a later step.
+selection and answer generation. The HTTP layer exposes single and batch queries.
 
 ```text
 User question
@@ -298,10 +299,9 @@ The response should include the answer, product IDs and review references. This 
 
 | Endpoint | Intended behaviour |
 | --- | --- |
-| `POST /search` | Return ranked products, applied filters and retrieval metadata |
-| `POST /query` | Run the full RAG flow and return a grounded answer with evidence references |
-| `GET /products/{product_id}` | Return a product's structured details |
-| `GET /health` | Report service and dependency readiness |
+| `POST /v1/query` | Run a single query, optionally without answer generation |
+| `POST /v1/batch` | Run a bounded batch with shared evaluation context |
+| `GET /health` | Report process status and pending work |
 
 Use FastAPI with Pydantic request and response models. Keep query understanding, retrieval, reranking, review selection and generation in separate modules. Bound request sizes and concurrency, return useful errors for unavailable dependencies, and avoid exposing raw database errors to clients.
 

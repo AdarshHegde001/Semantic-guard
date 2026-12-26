@@ -44,3 +44,9 @@ queue_size = 128
 ram = ["ram", "ram_memory", "memory_ram", "installed_ram"]
 storage = ["storage", "storage_capacity", "internal_storage", "ssd_capacity"]
 weight = ["weight", "item_weight", "product_weight"]
+
+[evaluation]
+# Raw/default cross-encoder scores depend on the model. Calibrate before reporting relevance.
+relevance_threshold = 0.0
+candidate_limit = 50
+expected_queries = 15
