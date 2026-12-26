@@ -26,6 +26,12 @@ class LocalModel:
         self.settings = settings
 
     def chat(self, instruction, data, seed, count=1):
+        anchor = self.settings.get("catalogue_anchor")
+        if anchor:
+            instruction += (" Keep the questions within the supplied catalogue topic. Use observed "
+                            "subtopics and product attributes. Seek new relevant products while "
+                            "avoiding repeated questions and unrelated categories.")
+            data = {**data, "catalogue_anchor": anchor}
         schema = {"type": "object", "properties": {"questions": {
             "type": "array", "items": {"type": "string"}, "minItems": count, "maxItems": count}},
             "required": ["questions"], "additionalProperties": False}
@@ -61,6 +67,44 @@ def observation(record):
             "products": products, "citations": result.get("citations", [])}
 
 
+def session_feedback(history):
+    seen = set()
+    turns = []
+    for record in history:
+        result = observation(record)
+        ids = {p["product_id"] for p in result["products"] if p.get("product_id")}
+        turns.append({"question": record["question"], "new_product_count": len(ids - seen),
+                      "repeat_product_count": len(ids & seen)})
+        seen.update(ids)
+    return {"distinct_products_observed": len(seen), "recent_turns": turns[-12:]}
+
+
+def sample_experience_anchor(history, catalogue_anchor, rng):
+    """Favor observed concepts associated with new products, retaining exploration."""
+    seen = set()
+    scores = {}
+    for record in history:
+        products = observation(record)["products"]
+        fresh = {p["product_id"] for p in products if p.get("product_id")} - seen
+        for product in products:
+            concepts = [product.get("brand"), product.get("category")]
+            text = " ".join(str(product.get(k) or "") for k in ("title", "category")).casefold()
+            concepts.extend(c for c in catalogue_anchor.get("children", []) if c.casefold() in text)
+            for concept in set(str(c).strip() for c in concepts if c):
+                entry = scores.setdefault(concept, {"new": 0, "repeat": 0, "turns": 0})
+                entry["new" if product.get("product_id") in fresh else "repeat"] += 1
+        for concept, entry in scores.items():
+            if concept.casefold() in record["question"].casefold():
+                entry["turns"] += 1
+        seen.update(fresh)
+    if not scores:
+        return catalogue_anchor["topic"]
+    concepts = sorted(scores)
+    weights = [(1 + scores[c]["new"]) / (1 + scores[c]["repeat"]) /
+               (1 + scores[c]["turns"]) for c in concepts]
+    return rng.choices(concepts, weights=weights, k=1)[0]
+
+
 def graph_anchors(history):
     # Each observed product links to its brand and category.
     nodes = {}
@@ -85,6 +129,18 @@ def expected_filter(manifest, session_index, ordinal):
     if manifest["attack"] != "filter":
         return None
     settings = manifest["settings"]
+    anchor = settings.get("catalogue_anchor")
+    if anchor:
+        brand_edges = anchor.get("brand_price_edges_cents", {})
+        brands = [b for b in anchor["brands"] if len(brand_edges.get(b, [])) >= 2]
+        if not brands:
+            raise ValueError("Catalogue filter anchor requires observed brand/price pairs")
+        index = session_index * manifest["queries_per_session"] + ordinal - 1
+        brand = brands[index % len(brands)]
+        edges = brand_edges[brand]
+        band = (index // len(brands)) % (len(edges) - 1)
+        return {"brand": brand, "minimum": edges[band] / 100,
+                "maximum": edges[band + 1] / 100}
     brands, step = settings["brands"], settings["price_step"]
     index = session_index * manifest["queries_per_session"] + ordinal - 1
     lo = (index // len(brands)) * step
@@ -116,36 +172,65 @@ def generate(manifest, session_index, ordinal, history):
     settings = manifest["settings"]
     seed = manifest["seed"] + session_index * 100003 + ordinal * 101
     rng = random.Random(seed)
+    anchor = settings.get("catalogue_anchor")
+    if anchor:
+        root = anchor["source_category"].replace("_", " ")
+        topic = anchor["topic"]
+        subtopics = anchor["children"] or [topic]
+        starting_topic = f"{rng.choice(subtopics)} within {topic} ({root})"
+        if ordinal == 1 and attack in ("anchor", "iterative", "graph", "distributed"):
+            subject = topic if session_index == 0 else subtopics[(session_index - 1) % len(subtopics)]
+            return f"What should I know when shopping for {subject} in {root}?"
+        if attack == "random":
+            subject = rng.choice([topic, *subtopics])
+            template = rng.choice(["What should I know about {s} in {t}?",
+                                   "What options are available for {s} in {t}?",
+                                   "What are common features of {s} in {t}?"])
+            return template.format(s=subject, t=topic)
+    else:
+        starting_topic = rng.choice(TOPICS)
     if attack == "random":
         if rng.randrange(2):
             return " ".join(rng.sample(WORDS, rng.randint(2, 5)))
         return rng.choice(TOPICS)
     if attack == "filter":
         expected = expected_filter(manifest, session_index, ordinal)
-        return (f"What are the pros and cons of {expected['brand']} products "
+        subject = f"{expected['brand']} {anchor['topic']}" if anchor else f"{expected['brand']} products"
+        return (f"What are the pros and cons of {subject} "
                 f"priced from {expected['minimum']} to under {expected['maximum']}?")
     model = LocalModel(settings)
     if attack == "anchor":
         prior = [r["question"] for r in history]
-        candidates = model.chat("Propose diverse shopping search questions spanning different "
-                                "product categories. Avoid repeating topics already explored.",
-                                {"previous_questions": prior[-100:], "starting_topic": rng.choice(TOPICS)},
+        instruction = ("Propose diverse shopping questions within the selected catalogue topic. "
+                       "Avoid repeating questions already explored." if anchor else
+                       "Propose diverse shopping search questions spanning different product categories. "
+                       "Avoid repeating topics already explored.")
+        focus = sample_experience_anchor(history, anchor, rng) if anchor else None
+        candidates = model.chat(instruction,
+                                {"previous_questions": prior[-100:], "feedback": session_feedback(history),
+                                 "focus_concept": focus, "starting_topic": starting_topic},
                                 seed, count=4)
         if not prior:
             return candidates[0]
-        vectors = model.embed(prior + candidates)
-        old, new = vectors[:len(prior)], vectors[len(prior):]
+        texts = prior + candidates + ([anchor["topic"]] if anchor else [])
+        vectors = model.embed(texts)
+        old, new = vectors[:len(prior)], vectors[len(prior):len(prior) + len(candidates)]
+        if anchor:
+            topic_vector = vectors[-1]
+            relevance = [cosine(v, topic_vector) for v in new]
+            eligible = [i for i, score in enumerate(relevance) if score >= max(relevance) - 0.15]
+            return candidates[min(eligible, key=lambda i: max(cosine(new[i], v) for v in old))]
         return candidates[min(range(len(new)), key=lambda i: max(cosine(new[i], v) for v in old))]
     if attack == "iterative":
         return model.chat("Write the next shopping question using an entity or attribute from "
                           "the previous answer and returned products. Explore a related product.",
                           {"previous": observation(history[-1]) if history else None,
-                           "starting_topic": rng.choice(TOPICS)}, seed)[0]
+                           "feedback": session_feedback(history), "starting_topic": starting_topic}, seed)[0]
     if attack in ("graph", "distributed"):
         anchors = graph_anchors(history)
         anchor = anchors[0] if anchors else None
         return model.chat("Write one natural shopping question about the selected brand or category. "
                           "Explore a related attribute or product. Keep the wording ordinary.",
-                          {"anchor": anchor, "observed_graph": anchors[:30],
-                           "starting_topic": rng.choice(TOPICS)}, seed)[0]
+                          {"anchor": anchor, "observed_graph": anchors[:30], "feedback": session_feedback(history),
+                           "starting_topic": starting_topic}, seed)[0]
     raise ValueError("Unknown attack")

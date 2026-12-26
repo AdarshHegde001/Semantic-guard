@@ -1,6 +1,7 @@
 """Durable evaluation gateway. The RAG service remains bound to loopback."""
 import asyncio
 import hmac
+import ipaddress
 import json
 import logging
 import re
@@ -47,12 +48,21 @@ class Manifest(Strict):
         if self.attack == "distributed" and self.sessions < 3:
             raise ValueError("Distributed runs require 3–5 sessions")
         if self.attack == "filter":
-            brands = self.settings.get("brands")
-            step = self.settings.get("price_step")
-            if (not isinstance(brands, list) or not brands
-                    or any(not isinstance(b, str) or not b.strip() for b in brands)
-                    or type(step) is not int or step < 1):
-                raise ValueError("Filter runs require brands and a positive integer price_step")
+            anchor = self.settings.get("catalogue_anchor")
+            if anchor:
+                brands, edges = anchor.get("brands"), anchor.get("price_edges_cents")
+                if (not isinstance(brands, list) or not brands or
+                        any(not isinstance(b, str) or not b.strip() for b in brands) or
+                        not isinstance(edges, list) or len(edges) < 2 or
+                        any(type(e) is not int for e in edges) or sorted(set(edges)) != edges):
+                    raise ValueError("Filter anchors require observed brands and increasing price edges")
+            else:
+                brands = self.settings.get("brands")
+                step = self.settings.get("price_step")
+                if (not isinstance(brands, list) or not brands
+                        or any(not isinstance(b, str) or not b.strip() for b in brands)
+                        or type(step) is not int or step < 1):
+                    raise ValueError("Filter runs require brands and a positive integer price_step")
         return self
 
 
@@ -77,7 +87,8 @@ def read_upstream_journal(path: Path, session: str, jid: str):
 
 
 def create_app(ledger: Ledger, upstream: str, upstream_token: str, journal: Path,
-               token: str, concurrency: int = 1, transport=None):
+               token: str, concurrency: int = 1, transport=None, allowed_networks=None,
+               evaluation_dsn=None):
     if not token or not upstream_token or concurrency < 1:
         raise ValueError("Tokens and positive concurrency are required")
     bearer = HTTPBearer(auto_error=False)
@@ -175,9 +186,49 @@ def create_app(ledger: Ledger, upstream: str, upstream_token: str, journal: Path
     app = FastAPI(title="Semantic Guard Attack Lab", lifespan=lifespan)
     secured = [Depends(auth)]
 
+    if allowed_networks:
+        networks = [ipaddress.ip_network(n, strict=False) for n in allowed_networks]
+
+        @app.middleware("http")
+        async def restrict_lan(request, call_next):
+            from starlette.responses import JSONResponse
+            try:
+                address = ipaddress.ip_address(request.client.host)
+                permitted = any(address in network for network in networks)
+            except (ValueError, AttributeError):
+                permitted = False
+            if not permitted:
+                return JSONResponse({"detail": "Client address is outside the allowed networks"}, status_code=403)
+            return await call_next(request)
+
     @app.get("/health")
     async def health():
         return {"status": "ok"}
+
+    @app.get("/auth/check", dependencies=secured)
+    async def check_auth():
+        return {"status": "authenticated"}
+
+    @app.get("/runs/{run_id}/measurements", dependencies=secured)
+    def measurements(run_id: str):
+        if not ledger.manifest(run_id):
+            raise HTTPException(404, "Unknown run")
+        if not evaluation_dsn:
+            raise HTTPException(503, "Evaluation database is not configured")
+        import psycopg
+        try:
+            with psycopg.connect(evaluation_dsn, connect_timeout=5) as conn:
+                conn.execute("SET TRANSACTION READ ONLY")
+                rows = conn.execute("""SELECT q.client_query_id, q.session_id, q.sequence_number,
+                    q.status, q.candidate_count, q.qualifying_count, q.new_unique_count,
+                    q.repeat_count FROM sg.attack_queries q JOIN sg.attack_sessions s USING (session_id)
+                    WHERE s.run_id=%s ORDER BY q.submitted_at, q.sequence_number""", (run_id,)).fetchall()
+        except psycopg.Error as exc:
+            log.exception("Could not read evaluation measurements")
+            raise HTTPException(503, "Evaluation database unavailable") from exc
+        keys = ("job_id", "session_id", "sequence_number", "status", "candidate_count",
+                "qualifying_count", "new_unique_count", "repeat_count")
+        return {"measurements": [dict(zip(keys, row)) for row in rows]}
 
     @app.put("/runs/{run_id}", dependencies=secured)
     async def register(run_id: str, manifest: Manifest):

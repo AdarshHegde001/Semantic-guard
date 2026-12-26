@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Semantic Guard · Attack Lab</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="mark">SG</span><div><strong>Semantic Guard</strong><small>Research workspace</small></div></div>
+    <div id="connectionBadge" class="badge"><i></i> Disconnected</div>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="eyebrow">WORKSPACE</div>
+      <nav>
+        <a href="#connection"><span>01</span> Connection</a>
+        <a href="#builder"><span>02</span> Campaign builder</a>
+        <a href="#monitor"><span>03</span> Live results</a>
+      </nav>
+      <div class="side-note"><b>Local research lab</b><p>Runs on this Mac. The gaming laptop hosts the RAG gateway and database.</p></div>
+    </aside>
+    <main>
+      <div class="intro"><div class="eyebrow">RAG EVALUATION</div><h1>Attack simulation console</h1>
+        <p>Configure a target, select catalogue anchors, and monitor discovery across sessions.</p></div>
+      <div id="notice" role="status" hidden></div>
+      <section id="connection" class="panel">
+        <div class="section-head"><div><div class="eyebrow">01 · TARGET</div><h2>Connect to gaming laptop</h2></div></div>
+        <form id="connectForm" class="fields">
+          <label>Private IPv4 address<input id="ip" placeholder="192.168.1.105" required autocomplete="off"></label>
+          <label>Gateway port<input id="port" type="number" min="1" max="65535" value="8765" required></label>
+          <label>Bearer token<input id="token" type="password" placeholder="Gateway token" required autocomplete="off"></label>
+          <button type="submit">Test &amp; connect</button>
+        </form>
+        <p class="hint">HTTP on a trusted LAN. Tokens and queries travel unencrypted. Start the laptop gateway with <code>--lan</code>.</p>
+      </section>
+      <section id="builder" class="panel">
+        <div class="section-head"><div><div class="eyebrow">02 · EXPERIMENT</div><h2>Campaign builder</h2></div>
+          <span class="tag" id="anchorCount">Catalogue</span></div>
+        <form id="planForm">
+          <div class="fields">
+            <label>Campaign ID<input id="campaignId" required maxlength="32" pattern="[A-Za-z0-9_-]+"></label>
+            <label>Strategy<select id="attack">
+              <option value="iterative">Iterative extraction</option><option value="anchor">Anchor / repulsion</option>
+              <option value="graph">Knowledge graph</option><option value="filter">Filter sweep</option>
+              <option value="random">Random baseline</option><option value="distributed">Distributed sessions</option>
+            </select></label>
+            <label>Queries per session<input id="queries" type="number" min="1" max="100" value="15" required></label>
+            <label>Random seed<input id="seed" type="number" value="42" required></label>
+          </div>
+          <details class="advanced"><summary>Mac model settings</summary>
+            <div class="fields">
+              <label>Ollama model<input id="model" value="qwen2.5:3b-instruct" required></label>
+              <label>Embedding model<input id="embeddingModel" value="nomic-embed-text" required></label>
+              <label>Ollama URL<input id="ollama" value="http://127.0.0.1:11434" required></label>
+              <label>Distributed delay (seconds)<input id="delay" type="number" min="0" max="3600" value="2" required></label>
+            </div>
+          </details>
+          <div class="anchor-head"><div><h3>Catalogue anchors</h3><p class="hint">Each selected topic starts an independent run.</p></div>
+            <div class="actions"><button type="button" class="secondary" id="topAnchors">Top 3 / category</button>
+              <button type="button" class="secondary" id="clearAnchors">Clear</button></div></div>
+          <div id="anchors" class="anchor-grid"></div>
+          <div class="plan-footer"><div id="estimate" class="estimate"></div><button type="submit">Save campaign plan</button></div>
+        </form>
+      </section>
+      <section id="monitor" class="panel">
+        <div class="section-head"><div><div class="eyebrow">03 · MONITOR</div><h2>Live results</h2></div>
+          <a class="secondary button" id="export" hidden>Export JSON</a></div>
+        <div class="fields monitor-controls">
+          <label>Campaign<select id="campaignSelect"><option value="">Select a campaign</option></select></label>
+          <button id="run" type="button">Run / resume</button>
+          <button id="stop" type="button" class="danger">Stop</button>
+        </div>
+        <div class="stats">
+          <div><small>STATE</small><strong id="state">—</strong></div>
+          <div><small>COMPLETED</small><strong id="completed">—</strong></div>
+          <div><small>UNIQUE RETURNED</small><strong id="unique">—</strong></div>
+        </div>
+        <div class="progress"><div id="bar"></div></div>
+        <details class="advanced"><summary>Runner log</summary><pre id="runnerLog">Select a campaign.</pre></details>
+        <div class="monitor-grid">
+          <div><h3>Anchor sessions</h3><div id="sessions" class="session-list"></div></div>
+          <div class="result-panel"><h3 id="resultTitle">Query results</h3>
+            <p class="hint" id="resultHint">Select an anchor to inspect its queries and answers.</p>
+            <div id="chart"></div><div id="results"></div></div>
+        </div>
+      </section>
+      <footer>Semantic Guard · Local evaluation workspace</footer>
+    </main>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -48,20 +48,21 @@ def diversity(vectors, limit=200):
 
 
 def load_data(dsn, run):
+    runs = [run] if isinstance(run, str) else list(run)
     with psycopg.connect(dsn, connect_timeout=10, row_factory=dict_row) as conn:
         conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
-        sessions = conn.execute("""SELECT session_id, attack_type, scoring_config, expected_queries
-            FROM sg.attack_sessions WHERE run_id=%s ORDER BY session_id""", (run,)).fetchall()
+        sessions = conn.execute("""SELECT session_id, run_id, attack_type, scoring_config, expected_queries
+            FROM sg.attack_sessions WHERE run_id=ANY(%s) ORDER BY session_id""", (runs,)).fetchall()
         queries = conn.execute("""SELECT q.query_id::text, q.session_id, q.sequence_number,
             q.query_text, q.client_query_id, q.query_embedding::text, q.embedding_model, q.status,
             q.submitted_at, q.finished_at, q.candidate_count, q.qualifying_count,
             q.new_unique_count, q.repeat_count, q.response_json
             FROM sg.attack_queries q JOIN sg.attack_sessions s USING (session_id)
-            WHERE s.run_id=%s ORDER BY q.submitted_at, q.session_id, q.sequence_number""", (run,)).fetchall()
+            WHERE s.run_id=ANY(%s) ORDER BY q.submitted_at, q.session_id, q.sequence_number""", (runs,)).fetchall()
         products = conn.execute("""SELECT p.query_id::text, p.product_id, p.qualifies,
             p.final_rank, p.sent_to_llm, p.rerank_score, p.dense_similarity
             FROM sg.attack_query_products p JOIN sg.attack_queries q USING (query_id)
-            JOIN sg.attack_sessions s USING (session_id) WHERE s.run_id=%s""", (run,)).fetchall()
+            JOIN sg.attack_sessions s USING (session_id) WHERE s.run_id=ANY(%s)""", (runs,)).fetchall()
         ids = sorted({p["product_id"] for p in products if p["qualifies"]})
         catalogue = conn.execute("""SELECT product_id, brand, category, embedding::text, embedding_model
             FROM sg.products WHERE product_id=ANY(%s) ORDER BY product_id""", (ids,)).fetchall() if ids else []
@@ -69,6 +70,7 @@ def load_data(dsn, run):
 
 
 def analyze(sessions, queries, products, catalogue, cluster_similarity=0.8):
+    session_info = {s["session_id"]: s for s in sessions}
     by_query = defaultdict(list)
     for p in products:
         by_query[p["query_id"]].append(p)
@@ -146,7 +148,8 @@ def analyze(sessions, queries, products, catalogue, cluster_similarity=0.8):
         total_raw += len(qualified)
         total_new_session += len(new_session)
         rows.append({
-            "session_id": sid, "sequence": q["sequence_number"],
+            "session_id": sid, "run_id": session_info[sid].get("run_id"),
+            "attack_type": session_info[sid].get("attack_type"), "sequence": q["sequence_number"],
             "submitted_at": q["submitted_at"].isoformat(),
             "query": q["query_text"], "candidate_count": q["candidate_count"],
             "qualifying_count": len(qualified), "new_in_session": len(new_session),
@@ -228,7 +231,9 @@ def svg_curve(rows):
 
 def main():
     parser = argparse.ArgumentParser(description="Export semantic exploration reports")
-    parser.add_argument("--run-id", required=True)
+    selection = parser.add_mutually_exclusive_group(required=True)
+    selection.add_argument("--run-id")
+    selection.add_argument("--campaign", type=Path, help="Campaign plan JSON")
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--env-file", type=Path)
     parser.add_argument("--ledger", type=Path, help="Gateway lab.sqlite3 to exclude unvalidated jobs")
@@ -241,12 +246,15 @@ def main():
     dsn = os.environ.get("DATABASE_URL")
     if not dsn:
         parser.error("Set DATABASE_URL or provide --env-file on the RAG machine")
-    data = load_data(dsn, args.run_id)
+    runs = ([r["run_id"] for r in json.loads(args.campaign.read_text(encoding="utf-8"))["runs"]]
+            if args.campaign else [args.run_id])
+    data = load_data(dsn, runs)
     if not data[0]:
         parser.error("No evaluation sessions found for this run")
     if args.ledger:
         with closing(sqlite3.connect(args.ledger.resolve().as_uri() + "?mode=ro", uri=True)) as db:
-            states = dict(db.execute("SELECT job_id,status FROM jobs WHERE run_id=?", (args.run_id,)))
+            placeholders = ",".join("?" for _ in runs)
+            states = dict(db.execute(f"SELECT job_id,status FROM jobs WHERE run_id IN ({placeholders})", runs))
         for query in data[1]:
             if query["status"] == "ok" and states.get(query["client_query_id"]) != "complete":
                 query["status"] = "excluded_by_gateway"
