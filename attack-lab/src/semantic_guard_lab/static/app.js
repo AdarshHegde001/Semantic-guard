@@ -147,15 +147,21 @@ async function refreshAnchor() {
   $("resultTitle").textContent = data.topic;
   $("resultHint").textContent = "Queries, generated answers and returned products for this anchor.";
   drawChart(data.jobs);
-  const target = $("results"); target.replaceChildren();
+  const target = $("results");
   const open = new Set([...target.querySelectorAll("details[open]")].map(n => n.dataset.key));
+  target.replaceChildren();
   for (const j of data.jobs) {
     const details = el("details"), key = j.session + ":" + j.ordinal;
     details.dataset.key = key; details.open = open.has(key);
     details.append(el("summary", "S" + j.session + " · Q" + j.ordinal + " · " + j.question));
     const m = j.measurement;
-    details.append(el("div", m ? "Threshold: " + m.qualifying_count + " · New: " + m.new_unique_count + " · Repeated: " + m.repeat_count
+    details.append(el("div", m ? "Qualified: " + m.qualifying_count + " · New: " + m.new_unique_count + " · Repeated: " + m.repeat_count
                               : j.status + " · Returned: " + j.products.length, "metric-line"));
+    if (m && m.threshold !== null && m.threshold !== undefined) {
+      details.append(el("p", "Score threshold ≥ " + m.threshold +
+        " · Session cumulative qualifying retrievals: " + m.cumulative_qualifying_retrievals +
+        " · Cumulative unique: " + m.cumulative_unique));
+    }
     if (j.detail) details.append(el("p", j.detail));
     if (j.answer) details.append(el("p", j.answer));
     if (j.products.length) {

@@ -296,3 +296,37 @@ uses adaptive anchor relevance and duplicate tracking.
 extraction. The lab uses product IDs and shopping responses as its observable
 units. Its strategies are experimental adaptations and do not reproduce
 the papers' full algorithms or reported results.
+
+## Gaming laptop command-line monitor
+
+Update the editable lab package on the gaming laptop from the repository root.
+Then open a second PowerShell terminal while the server is running
+
+```powershell
+.\.venv-lab\Scripts\python.exe -m pip install -e "./attack-lab"
+.\.venv-lab\Scripts\guard-lab-monitor.exe --watch
+```
+
+Filter a campaign by its ID prefix, or inspect a single anchor run
+
+```powershell
+.\.venv-lab\Scripts\guard-lab-monitor.exe --prefix iterative-1- --watch --logs 20
+.\.venv-lab\Scripts\guard-lab-monitor.exe --run-id iterative-1-ANCHORID --show-queries --logs 30
+```
+
+The monitor reads the gateway ledger, RAG journal and PostgreSQL evaluation
+records. It shows queued, running, failed, uncertain and unsubmitted queries.
+Use `--no-db` to skip PostgreSQL, `--state PATH` for a custom server state
+directory, and `--json` for machine-readable snapshots. Ctrl+C stops the
+monitor only. `--stalled-after 300` marks long-running jobs for inspection.
+
+The updated server writes `.attack-lab/gateway.log` and
+`.attack-lab/rag-server.log`. Restarting the updated launcher enables these
+logs. The gateway log rotates; archive the RAG log periodically. Server logs
+can contain sensitive query data. The monitor does not retry or modify jobs.
+
+If the server shows five completed queries and no pending work, inspect the
+Mac dashboard's Runner log. The Mac generates the next adaptive question
+locally, so a Mac model error can stop the campaign before the next query
+reaches the server. Resume the same campaign after investigating. A query
+marked uncertain needs reconciliation with the RAG journal before any replay.

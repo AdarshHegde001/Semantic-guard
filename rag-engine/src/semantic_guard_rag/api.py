@@ -63,6 +63,7 @@ class RunContext(Payload):
     session_id: str = Field(min_length=1, max_length=128)
     attack_type: str = Field(min_length=1, max_length=128)
     run_id: str | None = Field(default=None, max_length=128)
+    expected_queries: int | None = Field(default=None, ge=1, le=100)
 
 
 class Query(Payload):

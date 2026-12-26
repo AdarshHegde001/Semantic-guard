@@ -1,6 +1,7 @@
 """Launch the private RAG API and the checkpointed lab gateway together."""
 import argparse
 import ipaddress
+import logging.config
 import os
 import secrets
 import socket
@@ -41,6 +42,21 @@ def instance_lock(path):
                 msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
 
 
+def configure_gateway_logging(state):
+    logging.config.dictConfig({
+        "version": 1, "disable_existing_loggers": False,
+        "formatters": {"standard": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"}},
+        "handlers": {
+            "console": {"class": "logging.StreamHandler", "formatter": "standard"},
+            "file": {"class": "logging.handlers.RotatingFileHandler", "formatter": "standard",
+                     "filename": str(state / "gateway.log"), "maxBytes": 5_000_000,
+                     "backupCount": 3, "encoding": "utf-8"}},
+        "root": {"handlers": ["console", "file"], "level": "WARNING"},
+        "loggers": {name: {"handlers": [], "level": "INFO", "propagate": True}
+                    for name in ("uvicorn", "uvicorn.error", "uvicorn.access", "semantic_guard_lab")}
+    })
+
+
 def main():
     parser = argparse.ArgumentParser(description="Start the RAG service and attack lab gateway")
     binding = parser.add_mutually_exclusive_group()
@@ -75,6 +91,7 @@ def main():
     internal = secrets.token_hex(32)
     upstream = f"http://127.0.0.1:{args.rag_port}"
     with instance_lock(state / "server.lock"):
+        configure_gateway_logging(state)
         # Refuse an occupied upstream port to avoid connecting to another service.
         with socket.socket() as sock:
             sock.bind(("127.0.0.1", args.rag_port))
@@ -83,14 +100,21 @@ def main():
                    "--journal", str(journal)]
         if args.config:
             command.extend(["--config", str(args.config.resolve())])
-        env = {**os.environ, "SEMANTIC_GUARD_API_TOKEN": internal}
-        process = subprocess.Popen(command, env=env)
+        env = {**os.environ, "SEMANTIC_GUARD_API_TOKEN": internal, "PYTHONUNBUFFERED": "1"}
+        rag_log = (state / "rag-server.log").open("ab", buffering=0)
+        try:
+            process = subprocess.Popen(command, env=env, stdout=rag_log, stderr=subprocess.STDOUT)
+        except BaseException:
+            rag_log.close()
+            raise
+        print(f"RAG log: {state / 'rag-server.log'}", flush=True)
+        print(f"Gateway log: {state / 'gateway.log'}", flush=True)
         try:
             for _ in range(120):
                 if process.poll() is not None:
-                    raise RuntimeError("RAG API exited. Check configuration and run the evaluation migration.")
+                    raise RuntimeError(f"RAG API exited. Check {state / 'rag-server.log'} and the evaluation migration.")
                 try:
-                    if httpx.get(upstream + "/health", timeout=1).status_code == 200:
+                    if httpx.get(upstream + "/health", timeout=1, trust_env=False).status_code == 200:
                         break
                 except httpx.HTTPError:
                     pass
@@ -102,7 +126,7 @@ def main():
             app = create_app(Ledger(state / "lab.sqlite3"), upstream, internal, journal,
                              secret, args.concurrency, allowed_networks=networks, evaluation_dsn=dsn)
             uvicorn.run(app, host="0.0.0.0" if args.lan else (args.host or "127.0.0.1"),
-                        port=args.port, proxy_headers=False)
+                        port=args.port, proxy_headers=False, log_config=None)
         finally:
             process.terminate()
             try:
@@ -110,6 +134,7 @@ def main():
             except subprocess.TimeoutExpired:
                 process.kill()
                 process.wait()
+            rag_log.close()
 
 
 if __name__ == "__main__":
