@@ -11,9 +11,16 @@ dependencies = ["psycopg[binary]>=3.2,<4", "pydantic>=2.7,<3", "python-dotenv>=1
 
 [project.optional-dependencies]
 models = ["sentence-transformers>=3,<6"]
+api = ["fastapi>=0.115,<1", "uvicorn>=0.30,<1", "httpx>=0.27,<1"]
 
 [project.scripts]
 semantic-guard-rag = "semantic_guard_rag.cli:main"
+semantic-guard-api = "semantic_guard_rag.api:main"
+semantic-guard-client = "semantic_guard_rag.api_client:main"
+semantic-guard-evaluation-db = "semantic_guard_rag.evaluation:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+semantic_guard_rag = ["sql/*.sql"]

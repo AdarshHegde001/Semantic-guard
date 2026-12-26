@@ -46,10 +46,12 @@ class ShoppingResponseGenerator:
         self.total_chars = total_chars
         self.answer_tokens = answer_tokens
 
-    def generate(self, question: str, products: list[dict], reviews: list[dict], focus: str = ""):
+    def generate(self, question: str, products: list[dict], reviews: list[dict], focus: str = "", trace=None):
         evidence, allowed = build_evidence(
             products, reviews, self.max_chars, self.total_chars, focus
         )
+        if trace is not None:
+            trace.llm_ids = [item["product_id"] for item in evidence["products"]]
         if not allowed:
             return None, [], "Evidence did not fit the configured context budget."
 

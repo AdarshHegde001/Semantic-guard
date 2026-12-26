@@ -97,6 +97,158 @@ The engine checks that citation IDs exist in the supplied evidence. This check
 does not prove every generated claim is supported. Review answer quality during
 evaluation. Product descriptions and reviews can contain misleading content.
 
-FastAPI, request authentication for LAN access, and evaluation reports are
-future milestones. The engine is callable from Python through `RagEngine`
+Evaluation reports remain a future milestone. The engine is callable from Python through `RagEngine`
 in `semantic_guard_rag.engine`. Call `close()` when finished to drain telemetry.
+
+## HTTP evaluation API
+
+Install the API extra on the machine running the RAG engine. The Mac client only
+needs the API extra and does not need database or model access.
+
+```bash
+.venv-rag/bin/python -m pip install -e './rag-engine[api,models]'
+export SEMANTIC_GUARD_API_TOKEN="$(openssl rand -hex 32)"
+.venv-rag/bin/semantic-guard-api --host 127.0.0.1 --port 8000 --workers 1
+```
+
+The default bind address is loopback. For a separate Mac, use an SSH tunnel
+to the server, for example `ssh -N -L 8000:127.0.0.1:8000 user@server`.
+Set the same token in the Mac environment through a secure channel. The server
+requires its usual database and Ollama configuration. The client defaults to
+`http://127.0.0.1:8000`. For direct LAN access, explicitly bind to a LAN
+address and use a trusted encrypted transport. Bearer tokens over plain HTTP
+are exposed to the network.
+
+```bash
+.venv-rag/bin/semantic-guard-client --session experiment-1 --attack adaptive \
+  --run run-1 --output .semantic-guard/results.jsonl query "Find wireless headphones"
+```
+
+For bulk input, use a JSON array of strings or query objects. Objects may include
+`question`, `client_query_id`, `limit` and `generate`.
+
+```json
+[
+  {"question": "Find wireless headphones", "client_query_id": "001"},
+  {"question": "Find USB keyboards", "client_query_id": "002", "generate": false}
+]
+```
+
+```bash
+.venv-rag/bin/semantic-guard-client --session experiment-1 --attack random \
+  --run run-2 --output .semantic-guard/results.jsonl batch queries.json \
+  --batch-size 25 --parallel 2
+```
+
+For adaptive execution, import `RagClient` from
+`semantic_guard_rag.api_client`, call `query(question)`, inspect the returned
+`result`, then choose the next question. Call `close()` when finished.
+The client also exposes `batch(list_of_strings_or_objects)`.
+
+### Transport and storage
+
+`POST /v1/query` accepts a query and a `context` object containing required
+`session_id` and `attack_type` and optional `run_id`. `POST /v1/batch` accepts
+the same context and a `queries` array of 1–100 query objects. Both require
+`Authorization: Bearer <token>`. The batch response preserves input order.
+Each item contains a server-generated request ID, optional client query ID,
+status and either the RAG result or a sanitized error. `GET /health` reports
+process status and pending work. Interactive schemas are at `/docs`.
+
+POST bodies are limited to 8 MiB. The server bounds outstanding queries with `--capacity` (default 200) and
+concurrent executions with `--workers` (default 1). A full queue returns 429
+before admitting any item in that batch. The client retries 429 responses
+with a bounded delay and does not automatically retry network failures, since
+the server may already have accepted the request. A disconnected client does
+not cancel admitted work. A batch waits for all its items to finish.
+
+The server records each started request and its response in a local SQLite
+journal at `.semantic-guard/api.sqlite3` by default. Change the location with
+`--journal`. It stores questions, responses, session and attack labels, run
+IDs and timestamps. An interrupted process can leave records marked
+`running`. The existing PostgreSQL telemetry also receives the evaluation
+context when enabled, subject to its best-effort queue. Protect both the
+journal and client JSONL files as potentially sensitive evaluation data.
+
+Start with one worker. Each RAG execution can start model subprocesses and
+call Ollama, so increasing concurrency can exhaust RAM or overwhelm the
+model server. Batch transport reduces HTTP overhead; actual throughput is
+limited by the model pipeline. Measure resource use before increasing workers.
+
+## Attack simulation phases 1 and 2
+
+The evaluation layer records the original query embedding, timestamps, session
+sequence, candidate scores, returned products, actual LLM evidence IDs and the
+full API response. Generation remains enabled by default so the Mac can use
+the returned answer in its next adaptive query. Set `generate: false` only
+when the experiment does not need an answer.
+
+### Setup
+
+Install the updated package, then apply the additive PostgreSQL migration on
+the RAG machine using the configured `DATABASE_URL`.
+
+```bash
+.venv-rag/bin/python -m pip install -e './rag-engine[api,models]'
+.venv-rag/bin/python -m semantic_guard_rag.evaluation migrate
+.venv-rag/bin/python -m semantic_guard_rag.evaluation check
+```
+
+Start the API as described above. Evaluation storage is enabled by default.
+The `--no-evaluation` flag disables it for ordinary serving. The migration
+requires permission to create tables in `sg` and access to the vector extension.
+
+### Configuration and interpretation
+
+The `[evaluation]` section in `configs/rag.toml` controls the candidate limit,
+score threshold and expected query count. The default of 15 is a planning
+value, and sessions may contain more or fewer queries. A session ID fixes
+the attack type, run ID and scoring configuration. Use a new session ID for
+an independent run or a changed configuration.
+
+The default threshold of `0.0` is **provisional**. Scores use the configured
+cross-encoder's default activation. Calibrate the threshold on judged examples
+before interpreting qualifying products as relevant. The evaluation scores up
+to `candidate_limit` fused candidates and leaves normal serving selection
+unchanged. Scoring additional candidates and embedding every original query
+adds model work. Dense similarity is available for candidates found by the
+dense retrieval stage.
+
+The tables in PostgreSQL are
+
+- `sg.attack_sessions` for labels and scoring settings.
+- `sg.attack_queries` for query text, 768-dimensional embedding, timestamps,
+  sequence, full response and per-query counts.
+- `sg.attack_query_products` for candidate scores, threshold qualification,
+  final rank, LLM evidence membership and discovery flags.
+- `sg.attack_session_products` for one row per qualifying product per session,
+  first discovery, last sequence and frequency.
+
+Sequence numbers reflect the order workers reserve queries in PostgreSQL.
+Parallel requests may reserve in a different order from the input array.
+Discovery counts are recalculated in sequence order as earlier queries finish.
+Counts can therefore change while earlier queries are still running. Failed
+queries are recorded and excluded from discovery. A process interruption can
+leave a query marked `running`.
+
+For each successful query, `qualifying_count = new_unique_count + repeat_count`.
+The unique count refers to products passing the evaluation threshold.
+`final_rank` identifies products returned by the RAG pipeline, and
+`sent_to_llm` identifies those included in generation evidence.
+
+Example session report
+
+```sql
+SELECT sequence_number, submitted_at, status, candidate_count,
+       qualifying_count, new_unique_count, repeat_count,
+       sum(new_unique_count) OVER (ORDER BY sequence_number) AS cumulative_unique,
+       response_json #>> '{result,answer}' AS answer
+FROM sg.attack_queries
+WHERE session_id = 'experiment-1'
+ORDER BY sequence_number;
+```
+
+Use the same session ID across the Mac's sequential requests. Each successful
+API response includes `sequence_number` and the normal `result`, including
+`answer` when generated. The evaluation tables remain server-side. Semantic
+similarity reports, plots and attack strategies are reserved for later phases.
