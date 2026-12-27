@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="docs/semantic-guard-mark.svg" alt="Semantic Guard shield" width="180" />
+  <img src="Semantic%20Shield%20Network%20Logo.png" alt="Semantic Guard shield and network logo" width="160" height="160" />
   <h1>Semantic Guard</h1>
   <p><strong>Studying retrieval behaviour and information exposure in e-commerce RAG.</strong></p>
   <p>A local research platform for catalogue retrieval, labelled experiments, and semantic analysis.</p>
@@ -131,7 +131,7 @@ for confusion matrices, feature formulas, latent paths, and limitations.
 | [`attack-lab/`](attack-lab/README.md) | Contains the experiment gateway, dashboard, campaign state, monitoring, and reporting components. The `catalogues/` directory holds local anchor definitions used in the study. |
 | [`modelling/`](modelling/README.md) | Exports and processes study records, visualizes semantic dynamics, and trains and evaluates the classifier. Notebooks run from cleaning through final evaluation. `datasets/`, `models/`, and `figures/` hold derived features, fitted models, and charts. |
 | `data/` | Local sampled data under `v1/` and experiment exports under `attacks-sim/`. These files are excluded from Git and must be supplied locally. |
-| `docs/` | Project documentation assets, including the Semantic Guard mark. |
+| `docs/` | Project documentation assets. |
 
 ### Ingestion and sampling
 
