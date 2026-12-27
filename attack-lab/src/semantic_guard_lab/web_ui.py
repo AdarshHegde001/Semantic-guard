@@ -9,6 +9,7 @@ import sys
 import threading
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Literal
 
 import httpx
 import uvicorn
@@ -45,9 +46,16 @@ class Plan(Model):
     queries: int = Field(default=15, ge=1, le=100)
     seed: int = 42
     model: str = Field(default="qwen2.5:3b-instruct", max_length=200)
+    provider: Literal["ollama", "groq"] = "ollama"
+    groq_model: str = Field(default="openai/gpt-oss-20b", min_length=1, max_length=200,
+                            pattern=r"^[A-Za-z0-9_./:-]+$")
     embedding_model: str = Field(default="nomic-embed-text", max_length=200)
     ollama_url: str = Field(default="http://127.0.0.1:11434", max_length=200)
     delay: float = Field(default=2, ge=0, le=3600)
+
+
+class GroqKey(Model):
+    key: str = Field(min_length=1, max_length=512)
 
 
 def lan_url(ip, port):
@@ -67,6 +75,7 @@ def create_ui(catalogue: Path, state_root: Path):
     app = FastAPI(title="Semantic Guard Lab Dashboard", docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
     connection = {}
+    groq_key = {"value": os.environ.get("GROQ_API_KEY", "").strip()}
     processes = {}
     lock = threading.Lock()
 
@@ -139,6 +148,19 @@ def create_ui(catalogue: Path, state_root: Path):
     def connection_status():
         return {"connected": bool(connection), "url": connection.get("url")}
 
+    @app.get("/api/providers/groq")
+    def groq_status():
+        return {"configured": bool(groq_key["value"])}
+
+    @app.post("/api/providers/groq")
+    def configure_groq(payload: GroqKey):
+        key = payload.key.strip()
+        if not key or any(c.isspace() for c in key):
+            raise HTTPException(400, "Enter a valid Groq API key")
+        with lock:
+            groq_key["value"] = key
+        return {"configured": True}
+
     @app.post("/api/campaigns")
     def plan(payload: Plan):
         if payload.attack not in ("random", "anchor", "iterative", "graph", "filter", "distributed"):
@@ -152,7 +174,8 @@ def create_ui(catalogue: Path, state_root: Path):
         args = SimpleNamespace(catalogue=catalogue, campaign_id=payload.campaign_id,
             queries=payload.queries, anchors_per_category=1, anchor_id=payload.anchor_ids,
             delay=payload.delay, attack=payload.attack, seed=payload.seed, url=connection["url"],
-            ollama_url=payload.ollama_url, model=payload.model, embedding_model=payload.embedding_model)
+            ollama_url=payload.ollama_url, model=payload.model, embedding_model=payload.embedding_model,
+            provider=payload.provider, groq_model=payload.groq_model)
         try:
             result = plan_campaign(args)
             with lock:
@@ -199,6 +222,10 @@ def create_ui(catalogue: Path, state_root: Path):
                 raise HTTPException(400, "Connect to the laptop used in this campaign plan")
             remote("/auth/check")
             env = {**os.environ, "ATTACK_LAB_TOKEN": connection["token"]}
+            if any(r["manifest"]["settings"].get("provider") == "groq" for r in plan["runs"]):
+                if not groq_key["value"]:
+                    raise HTTPException(400, "Configure the Groq API key before running this campaign")
+                env["GROQ_API_KEY"] = groq_key["value"]
             path = directory(cid)
             with (path / "runner.log").open("ab") as log:
                 processes[cid] = subprocess.Popen([sys.executable, "-m", "semantic_guard_lab.campaign",

@@ -38,6 +38,8 @@ def plan_campaign(args):
                 "catalogue_sha256": snapshot["sha256"], "ollama_url": args.ollama_url,
                 "model": args.model, "embedding_model": args.embedding_model,
                 "delay_seconds": args.delay}
+    if getattr(args, "provider", "ollama") == "groq":
+        settings.update(provider="groq", groq_model=args.groq_model)
     runs = []
     for anchor in anchors:
         run_id = f"{args.campaign_id}-{anchor['anchor_id']}"
@@ -95,6 +97,8 @@ def main():
     plan.add_argument("--url", default=os.environ.get("ATTACK_LAB_URL", "http://127.0.0.1:8765"))
     plan.add_argument("--ollama-url", default="http://127.0.0.1:11434")
     plan.add_argument("--model", default="qwen2.5:3b-instruct")
+    plan.add_argument("--provider", choices=["ollama", "groq"], default="ollama")
+    plan.add_argument("--groq-model", default="openai/gpt-oss-20b")
     plan.add_argument("--embedding-model", default="nomic-embed-text")
     plan.add_argument("--delay", type=float, default=2)
     for name in ("run", "status"):
