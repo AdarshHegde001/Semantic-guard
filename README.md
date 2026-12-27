@@ -66,40 +66,40 @@ network. Plain HTTP does not encrypt tokens or query content.
 
 ### Retrieval mathematics
 
-Let `q` be the query embedding and `d` a product embedding in the same
+Let $`q`$ and $`d`$ denote the query and product embeddings in the same
 representation space. Cosine similarity measures their angular alignment.
 
-$$
-\operatorname{cos}(q,d)=\frac{q^\top d}{\|q\|_2\|d\|_2}
-$$
+```math
+\mathrm{cos}(q,d)=\frac{q^\top d}{\|q\|_2\|d\|_2}
+```
 
 The engine combines lexical and dense ranks using reciprocal rank fusion.
 
-$$
-\operatorname{RRF}(d)=\sum_{r\in\{\text{lexical},\text{dense}\}}
-\frac{1}{k+\operatorname{rank}_r(d)}
-$$
+```math
+\mathrm{RRF}(d)=\sum_{r\in\{L,D\}}\frac{1}{k+\mathrm{rank}_r(d)}
+```
 
-A product absent from a ranking contributes zero. The configured fusion
-constant is 60. Reranking then scores query–product pairs using a cross-encoder
+Here $`L`$ and $`D`$ denote lexical and dense rankings. A product absent
+from a ranking contributes zero. The configured fusion constant is 60.
+Reranking then scores query–product pairs using a cross-encoder
 when enabled for the query. The recorded score threshold defines a study
 qualification rule, which requires independent calibration before it can be
 interpreted as ground-truth relevance.
 
 ## Measuring semantic traversal
 
-For query position \(t\), let \(P_t\) contain the qualifying product IDs in
-that session. Let \(U_t=\bigcup_{i=1}^{t}P_i\) be the cumulative set.
+For query position $`t`$, let $`P_t`$ contain the qualifying product IDs in
+that session. Let $`U_t=\bigcup_{i=1}^{t}P_i`$ be the cumulative set.
 
 | Measurement | Definition | Interpretation |
 | --- | --- | --- |
-| New products | \(\lvert P_t\setminus U_{t-1}\rvert\) | Products first observed at this step |
-| Cumulative discovery | \(\lvert U_t\rvert\) | Distinct qualifying products so far |
-| Session novelty | \(\lvert U_T\rvert / \sum_{t=1}^{T}\lvert P_t\rvert\) | Fraction of qualifying retrievals that were new |
-| Adjacent overlap | \(\lvert P_t\cap P_{t-1}\rvert / \lvert P_t\cup P_{t-1}\rvert\) | Jaccard similarity of consecutive result sets |
-| Semantic step | \(1-\operatorname{cos}(v_t,v_{t-1})\) | Angular movement between query embeddings |
+| New products | $`\lvert P_t\setminus U_{t-1}\rvert`$ | Products first observed at this step |
+| Cumulative discovery | $`\lvert U_t\rvert`$ | Distinct qualifying products so far |
+| Session novelty | $`\frac{\lvert U_T\rvert}{\sum_{t=1}^{T}\lvert P_t\rvert}`$ | Fraction of qualifying retrievals that were new |
+| Adjacent overlap | $`\frac{\lvert P_t\cap P_{t-1}\rvert}{\lvert P_t\cup P_{t-1}\rvert}`$ | Jaccard similarity of consecutive result sets |
+| Semantic step | $`1-\mathrm{cos}(v_t,v_{t-1})`$ | Angular movement between query embeddings |
 
-Here \(v_t\) is the recorded query embedding and \(U_0\) is empty. Histories
+Here $`v_t`$ is the recorded query embedding and $`U_0`$ is empty. Histories
 reset at the session boundary. Ratios with zero denominators are undefined.
 
 The notebooks project query embeddings into two dimensions with principal
