@@ -76,6 +76,17 @@ $("topAnchors").onclick = topAnchors;
 $("clearAnchors").onclick = () => {selected.clear(); renderAnchors();};
 $("attack").onchange = estimate;
 $("queries").oninput = estimate;
+$("provider").onchange = () => {$("groqSettings").hidden = $("provider").value !== "groq";};
+function groqStatus(data) {
+  $("groqStatus").textContent = data.configured ? "Groq key configured for this dashboard session." :
+    "Set a Groq key here or start the dashboard with GROQ_API_KEY in its environment.";
+}
+$("saveGroqKey").onclick = async () => {
+  try {
+    groqStatus(await api("/api/providers/groq", {key:$("groqKey").value.trim()}));
+    $("groqKey").value = ""; notice("Groq key configured.");
+  } catch (err) {notice(err.message, true);}
+};
 $("planForm").addEventListener("submit", async e => {
   e.preventDefault();
   if (!selected.size) {notice("Select at least one catalogue anchor.", true); return;}
@@ -83,6 +94,7 @@ $("planForm").addEventListener("submit", async e => {
     const data = await api("/api/campaigns", {
       campaign_id:$("campaignId").value.trim(), attack:$("attack").value, anchor_ids:[...selected],
       queries:Number($("queries").value), seed:Number($("seed").value), model:$("model").value,
+      provider:$("provider").value, groq_model:$("groqModel").value.trim(),
       embedding_model:$("embeddingModel").value, ollama_url:$("ollama").value, delay:Number($("delay").value)
     });
     campaign = data.campaign_id; anchor = ""; lastResults = "";
@@ -203,6 +215,7 @@ async function init() {
   $("campaignId").value = "pilot-" + new Date().toISOString().replace(/[^0-9]/g,"").slice(0,14);
   try {
     connectionBadge(await api("/api/connection"));
+    groqStatus(await api("/api/providers/groq"));
     anchors = (await api("/api/catalogue")).anchors; topAnchors();
     await refreshList();
     if ($("campaignSelect").options.length > 1) {

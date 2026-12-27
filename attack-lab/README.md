@@ -244,6 +244,27 @@ Use `--anchor-id ID` repeatedly during planning to select specific anchors.
 for each independent experiment. The gateway token and connection tunnel are
 configured as described above.
 
+### Groq query generation
+
+In the Mac dashboard, choose **Groq API** under **Query generator**. Enter a
+Groq API key and select **Set key**, or start the dashboard with `GROQ_API_KEY`
+set in its environment. The default model is `openai/gpt-oss-20b`. Create a new
+campaign to use the selected provider. The key is held in dashboard memory and
+passed to the runner through its environment. It is not saved in campaign files.
+Set it again after restarting the dashboard if you entered it in the UI.
+
+For command line planning, add `--provider groq --groq-model openai/gpt-oss-20b`
+to `guard-lab-campaign plan` and set `GROQ_API_KEY` in the environment used to
+run the campaign. Ollama remains the default. The anchor strategy uses Ollama
+for embeddings when comparing candidate questions, so it still needs the local
+embedding model. Iterative, graph and distributed generation use Groq for chat.
+Random and filter strategies generate questions without an LLM.
+
+Groq receives the prompt context, including catalogue and RAG response data used
+by the selected strategy. Check that this data can be sent to the provider.
+If Groq returns HTTP 429, wait for the quota to reset and resume the same
+campaign. Groq model availability and limits depend on the account.
+
 For a combined report, securely copy `campaign.json` to the laptop and run
 
 ```powershell

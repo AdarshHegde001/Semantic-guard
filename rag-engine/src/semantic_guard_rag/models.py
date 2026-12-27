@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 
@@ -10,9 +11,11 @@ class ModelStages:
     def _run(self, payload: dict):
         timeout = self.config["embedding"].get("worker_timeout_seconds", 300)
         try:
+            env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
             process = subprocess.run([sys.executable, "-m", "semantic_guard_rag.model_worker"],
-                                     input=json.dumps(payload), text=True, capture_output=True,
-                                     timeout=timeout, check=True)
+                                     input=json.dumps(payload), text=True, encoding="utf-8",
+                                     errors="replace", capture_output=True, timeout=timeout,
+                                     check=True, env=env)
             return json.loads(process.stdout)
         except (subprocess.SubprocessError, ValueError) as exc:
             detail = getattr(exc, "stderr", "") or str(exc)

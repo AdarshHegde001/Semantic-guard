@@ -48,8 +48,18 @@
             </select></label>
             <label>Queries per session<input id="queries" type="number" min="1" max="100" value="15" required></label>
             <label>Random seed<input id="seed" type="number" value="42" required></label>
+            <label>Query generator<select id="provider"><option value="ollama">Ollama (local)</option><option value="groq">Groq API</option></select></label>
           </div>
-          <details class="advanced"><summary>Mac model settings</summary>
+          <div id="groqSettings" hidden>
+            <div class="fields">
+              <label>Groq model<input id="groqModel" value="openai/gpt-oss-20b" maxlength="200"></label>
+              <label>Groq API key<input id="groqKey" type="password" autocomplete="off" placeholder="Enter key"></label>
+              <button type="button" id="saveGroqKey" class="secondary">Set key</button>
+            </div>
+            <p class="hint" id="groqStatus">Key is kept in memory for this dashboard session.</p>
+            <p class="hint">The anchor strategy still uses Ollama for embeddings.</p>
+          </div>
+          <details class="advanced"><summary>Ollama and timing settings</summary>
             <div class="fields">
               <label>Ollama model<input id="model" value="qwen2.5:3b-instruct" required></label>
               <label>Embedding model<input id="embeddingModel" value="nomic-embed-text" required></label>

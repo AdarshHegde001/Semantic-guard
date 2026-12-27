@@ -101,6 +101,8 @@ def main():
     start.add_argument("--queries", type=int, default=15, help="Queries per session")
     start.add_argument("--ollama-url", default="http://127.0.0.1:11434")
     start.add_argument("--model", default="qwen2.5:3b-instruct")
+    start.add_argument("--provider", choices=["ollama", "groq"], default="ollama")
+    start.add_argument("--groq-model", default="openai/gpt-oss-20b")
     start.add_argument("--embedding-model", default="nomic-embed-text")
     start.add_argument("--delay", type=float, default=2, help="Seconds between distributed queries")
     start.add_argument("--brands", default=",".join(DEFAULT_BRANDS))
@@ -148,6 +150,8 @@ def main():
                 settings = {"strategy_version": 1, "ollama_url": args.ollama_url, "model": args.model,
                             "embedding_model": args.embedding_model, "delay_seconds": args.delay,
                             "brands": brands, "price_step": args.price_step}
+                if args.provider == "groq":
+                    settings.update(provider="groq", groq_model=args.groq_model)
                 manifest = {"run_id": run, "attack": args.attack, "seed": args.seed,
                             "sessions": sessions, "queries_per_session": args.queries, "settings": settings}
                 state = {"manifest": manifest, "url": args.url, "jobs": {}}
