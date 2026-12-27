@@ -1,24 +1,46 @@
-# Amazon Reviews 2023 acquisition notebooks
+# Sampling notebooks
 
-These Google Colab notebooks implement the acquisition and Google Drive data lake stage only. They do not create chunks, embeddings, vector indexes, databases, or RAG endpoints.
+This folder contains Google Colab notebooks for inspecting and sampling the
+Amazon Reviews 2023 source files. They create the Parquet data lake inputs for
+[`ingestion/`](../README.md); they do not load PostgreSQL, build embeddings, or
+run the RAG engine.
 
 ## Notebooks
 
-- `notebooks/01_dataset_exploration.ipynb` downloads the initial category's official metadata `.jsonl.gz`, scans it incrementally, and reports schema examples, valid/malformed/duplicate counts, missingness, subcategory and rating distributions, descriptions/features/details, and compressed/uncompressed size estimates.
-- `notebooks/02_category_sampling.ipynb` downloads each configured category's metadata and review `.jsonl.gz` files, samples products with a seeded proportional stratified reservoir by metadata subcategory, selects associated reviews through `parent_asin`, samples rating bands, extracts metadata-provided relationships, and writes three separate Parquet files plus manifests to Drive.
+- `notebooks/01_dataset_exploration.ipynb` downloads and scans a category's
+  metadata file and summarizes schema, malformed or duplicate records,
+  missingness, categories, ratings, and size estimates.
+- `notebooks/02_category_sampling.ipynb` samples products and associated
+  reviews, extracts metadata-provided relationships, and writes Parquet files
+  and manifests to Google Drive.
 
-## First run
+## Run in Colab
 
-Open `02_category_sampling.ipynb` in Colab and run all cells. It processes all 34 categories listed by the official dataset, in sequence. The project targets are 20,000 for `Beauty_and_Personal_Care`, 25,000 for `Electronics` and `Home_and_Kitchen`, and 15,000 for the other three specified categories. Categories without a specified target use the default of 15,000. The notebook prints progress and publishes each category folder before moving to the next.
+Open `02_category_sampling.ipynb` in Colab, mount Google Drive when prompted,
+and run the notebook cells. The notebook processes the category list in its
+configuration. The project database is configured for four pilot categories:
+`Beauty_and_Personal_Care` (20,000 products), `Electronics` (25,000),
+`Home_and_Kitchen` (25,000), and `Cell_Phones_and_Accessories` (15,000).
+Sampling other categories may create data files, but they are not imported by
+the default four-category ingestion command.
 
-The notebooks read the official dataset page and follow its category-specific download links for the compressed metadata and review files. This avoids relying on a separately constructed host URL.
+For each category, the notebook downloads metadata and review gzip files,
+samples products with a seeded stratified reservoir, and samples reviews linked
+by `parent_asin` with rating-band quotas and temporal spread. It handles one
+category at a time and publishes a staged folder only after the Parquet outputs
+pass its checks. Completed categories are skipped on rerun; incomplete output
+folders stop for inspection rather than being silently overwritten.
 
-They save compressed source downloads to temporary `/content` storage, process categories one at a time, remove each category source after successful publication, and save outputs to `MyDrive/Semantic-guard-data/v1/<CATEGORY>/`. Each category is saved to its own folder under `v1/`. A completed category is skipped on rerun, so the notebook can resume after an interruption without overwriting it. An existing incomplete folder stops the run for inspection. The three Parquet files are written into a staging directory, checked for row count and schema, then the directory is renamed into place. The Parquet outputs carry explicit stable schemas, including list types for category paths, descriptions, and features; `source_record_json` retains the original record fields, including fields not promoted into top-level columns.
+Outputs are stored in Google Drive under
+`MyDrive/Semantic-guard-data/v1/<CATEGORY>/`. Each category contains
+`products.parquet`, `reviews.parquet`, `relationships.parquet`, and completion
+metadata. The notebook also writes sampling configuration and dataset
+manifests under `manifests/<CATEGORY>/`. Copy completed category folders to the
+repository's `data/v1/` before running ingestion. Local data is excluded from
+Git.
 
-## Outputs
-
-For each category, the notebook produces `products.parquet`, `reviews.parquet`, and `relationships.parquet`. Per-category `dataset_manifest.json` and `sampling_config.json` are stored under `manifests/<CATEGORY>/`. Parquet compression is Zstandard. Related products absent from the sampled product catalogue are retained and marked with `target_in_sampled_catalogue = false`.
-
-The review sample uses the configured 3 low (1–2 star), 2 middle (3 star), and 5 high (4–5 star) review quotas per product where enough reviews exist. Products with no matching reviews remain in `products.parquet`. Review candidates are bounded to twice each rating-band quota per product before choosing a time-spread subset. The products are stratified using the second level of the source `categories` hierarchy where available, with `Unknown` as a stratum for missing hierarchies.
-
-The inventory and full sampling process have not been run from this workspace; execute them in Colab to create Drive outputs.
+The notebooks query the dataset's published category download links. Keep the
+source attribution and dataset terms with any use or redistribution of the
+resulting data. Sampling runs and resulting files are managed in Colab/Drive;
+running a notebook in this repository does not create those remote outputs
+automatically.
